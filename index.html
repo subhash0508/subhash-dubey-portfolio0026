@@ -18,6 +18,19 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=20261208d">
+  <style>
+    #bhaskar-preview { padding-block: clamp(2rem, 5vw, 4rem); }
+    .bhaskar-preview-inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: clamp(1rem, 5vw, 4rem); align-items: center; }
+    .bhaskar-preview-inner h2 { font-size: clamp(1.8rem, 4vw, 3.25rem); line-height: 1.1; }
+    .bhaskar-preview-inner p { margin-block: .65rem 1rem; }
+    .bhaskar-preview-slide { display: block; overflow: hidden; border: 1px solid currentColor; border-radius: .75rem; }
+    .bhaskar-preview-slide img { display: block; width: 100%; height: auto; aspect-ratio: 730 / 411; object-fit: cover; }
+    .bhaskar-preview-slide span { display: block; padding: .65rem 1rem; }
+    .bhaskar-preview-controls { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+    .bhaskar-preview-controls button { color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 2rem; padding: .4rem .8rem; }
+    #bhaskar-preview [hidden] { display: none; }
+    @media (max-width: 680px) { .bhaskar-preview-inner { grid-template-columns: minmax(0, 1fr); } }
+  </style>
 </head>
 <body>
   <a class="skip-link" href="#work">Skip to selected work</a>
@@ -78,6 +91,35 @@
             <a id="play-featured" href="assets/videos/project-01-web.mp4">Play full project</a>
           </figcaption>
         </figure>
+      </div>
+    </section>
+
+    <section id="bhaskar-preview" aria-labelledby="bhaskar-preview-title">
+      <div class="container bhaskar-preview-inner">
+        <div>
+          <h2 id="bhaskar-preview-title">Dainik Bhaskar English</h2>
+          <p>Selected motion graphics from my newsroom work.</p>
+          <a class="case-link" href="#bhaskar-work">See all three stories ↓</a>
+        </div>
+        <div>
+          <a class="bhaskar-preview-slide" href="https://www.bhaskarenglish.in/originals/video/bjp-congress-delimitation-impact-gerrymandering-vs-dummymandering-election-2029-139875644.html?type=video" target="_blank" rel="noopener">
+            <img src="https://images.bhaskarassets.com/thumb/730x0/web2images/1884/2026/12/03/cover_1796300235248.jpg" alt="" loading="lazy" width="730" height="411">
+            <span>Delimitation and the 2029 election ↗</span>
+          </a>
+          <a class="bhaskar-preview-slide" href="https://www.bhaskarenglish.in/tech-science/video/bill-gates-upside-foods-lab-grown-chicken-production-california-139904504.html?type=video" target="_blank" rel="noopener" hidden>
+            <img src="https://images.bhaskarassets.com/thumb/730x0/web2images/1884/2026/12/06/cover_1796554877239.jpg" alt="" loading="lazy" width="730" height="411">
+            <span>Lab-grown chicken explained ↗</span>
+          </a>
+          <a class="bhaskar-preview-slide" href="https://www.bhaskarenglish.in/lifestyle/video/winter-diet-tips-seasonal-fruits-vegetables-stay-hydrated-2026-139907486.html?type=video" target="_blank" rel="noopener" hidden>
+            <img src="https://images.bhaskarassets.com/thumb/730x0/web2images/1884/2026/12/06/cover_1796568718560.jpg" alt="" loading="lazy" width="730" height="411">
+            <span>Winter foods and hydration ↗</span>
+          </a>
+          <div class="bhaskar-preview-controls" role="group" aria-label="Story preview controls" hidden>
+            <button type="button" data-preview-step="-1">Previous</button>
+            <button type="button" data-preview-toggle>Pause rotation</button>
+            <button type="button" data-preview-step="1">Next</button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -485,5 +527,53 @@
   <script src="config.js?v=20261204a"></script>
   <script src="projects.js?v=20261208b"></script>
   <script src="main.js?v=20261208b"></script>
+  <script>
+    {
+      const preview = document.querySelector('#bhaskar-preview');
+      const slides = [...preview.querySelectorAll('.bhaskar-preview-slide')];
+      const controls = preview.querySelector('.bhaskar-preview-controls');
+      const toggle = controls.querySelector('[data-preview-toggle]');
+      const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+      let index = 0;
+      let playing = !reducedMotion.matches;
+      let timer;
+
+      function showSlide(step) {
+        slides[index].hidden = true;
+        index = (index + step + slides.length) % slides.length;
+        slides[index].hidden = false;
+      }
+
+      function updateRotation() {
+        clearInterval(timer);
+        toggle.textContent = playing ? 'Pause rotation' : 'Play rotation';
+        if (playing) {
+          timer = setInterval(() => {
+            if (!document.hidden && !preview.matches(':hover, :focus-within')) showSlide(1);
+          }, 5000);
+        }
+      }
+
+      controls.querySelectorAll('[data-preview-step]').forEach(button => {
+        button.addEventListener('click', () => {
+          playing = false;
+          showSlide(Number(button.dataset.previewStep));
+          updateRotation();
+        });
+      });
+      toggle.addEventListener('click', () => {
+        playing = !playing;
+        updateRotation();
+      });
+      reducedMotion.addEventListener('change', event => {
+        if (event.matches) {
+          playing = false;
+          updateRotation();
+        }
+      });
+      controls.hidden = false;
+      updateRotation();
+    }
+  </script>
 </body>
 </html>
