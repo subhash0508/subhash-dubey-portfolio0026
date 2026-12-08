@@ -10,6 +10,7 @@
    "link"     : (optional) "Watch on YouTube" button ke liye alag link
    "featured" : true = full-width bada card
    "channel"  : "SDMotion Studio" (showreel channel) ya "Storyverse SD" (my channel)
+   "discipline": Motion & VFX, Editorial motion, or Editing & AI film (work filters)
    "thumbnail": khaali ho to YouTube/Drive ka thumbnail apne aap aata hai
 
    Naya project add karna ho to neeche wala koi block copy karke id badlo.
@@ -19,6 +20,7 @@ window.PROJECTS = [
   {
     id: 1,
     channel: "SDMotion Studio",
+    discipline: "Motion & VFX",
     featured: true,
     title: "Marvel Inspired Cinematic Intro",
     category: "Motion & VFX",
@@ -34,6 +36,7 @@ window.PROJECTS = [
   {
     id: 2,
     channel: "Storyverse SD",
+    discipline: "Editing & AI film",
     title: "Ramayan — An Epic AI Short Film",
     category: "AI Film",
     year: "2026",
@@ -47,6 +50,7 @@ window.PROJECTS = [
   {
     id: 3,
     channel: "SDMotion Studio",
+    discipline: "Motion & VFX",
     title: "Dr Doom × Shiva Ji Cinematic Intro",
     category: "Motion & VFX",
     year: "2026",
@@ -60,6 +64,7 @@ window.PROJECTS = [
   {
     id: 4,
     channel: "SDMotion Studio",
+    discipline: "Motion & VFX",
     title: "Movie Title Animation",
     category: "Motion & VFX",
     year: "2026",
@@ -73,6 +78,7 @@ window.PROJECTS = [
   {
     id: 5,
     channel: "Storyverse SD",
+    discipline: "Editing & AI film",
     title: "Why Yahoo Rejected Google",
     category: "Explainer",
     year: "2026",
@@ -86,6 +92,7 @@ window.PROJECTS = [
   {
     id: 6,
     channel: "Storyverse SD",
+    discipline: "Editorial motion",
     title: "BRICS Summit 2026: India's Gains",
     category: "Explainer",
     year: "2026",
@@ -99,6 +106,7 @@ window.PROJECTS = [
   {
     id: 7,
     channel: "Storyverse SD",
+    discipline: "Editorial motion",
     title: "Nepal Flood: Why No Warning?",
     category: "Explainer",
     year: "2026",
@@ -112,6 +120,7 @@ window.PROJECTS = [
   {
     id: 8,
     channel: "Storyverse SD",
+    discipline: "Editorial motion",
     title: "Asian Games: India's 85 Medals Explained",
     category: "Explainer",
     year: "2026",
@@ -125,6 +134,7 @@ window.PROJECTS = [
   {
     id: 9,
     channel: "Storyverse SD",
+    discipline: "Editorial motion",
     title: "भारत और Asian Games | इतिहास",
     category: "Explainer",
     year: "2026",
@@ -138,6 +148,7 @@ window.PROJECTS = [
   {
     id: 10,
     channel: "Storyverse SD",
+    discipline: "Editing & AI film",
     title: "Happy Ganesh Chaturthi",
     category: "Social",
     year: "2026",

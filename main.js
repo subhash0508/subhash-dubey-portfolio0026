@@ -14,7 +14,11 @@
 
   // Only show projects that have real content (placeholder titles start with "[")
   const allProjects = Array.isArray(window.PROJECTS) ? window.PROJECTS : [];
-  const projects = allProjects.filter(p => p && p.title && !String(p.title).trim().startsWith("[") && p.hidden !== true);
+  const workGroups = ["Motion & VFX", "Editorial motion", "Editing & AI film"];
+  const groupOf = p => p.discipline || "Other work";
+  const groupOrder = p => { const order = workGroups.indexOf(groupOf(p)); return order < 0 ? workGroups.length : order; };
+  const projects = allProjects.filter(p => p && p.title && !String(p.title).trim().startsWith("[") && p.hidden !== true)
+    .sort((a, b) => groupOrder(a) - groupOrder(b));
 
   /* ---------------- Video links (YouTube / Shorts / Vimeo / Drive / Instagram / MP4) ---------------- */
   function parseVideo(url) {
@@ -51,14 +55,50 @@
   /* ---------------- Config-driven links ---------------- */
   $$('a[href$="Subhash-Dubey-Resume.pdf"]').forEach(a => { if (cfg.resume) a.href = cfg.resume; });
 
-  /* ---------------- Showreel: player + all channel videos ---------------- */
-  let playInReel = null, stageReel = null, reelInit = null;
+  /* ---------------- Muted hero preview ---------------- */
+  const preview = $("#motion-preview"), previewToggle = $(".preview-toggle");
+  if (preview && previewToggle) {
+    const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
+    let visibleOnScreen = false, manualPlayback = null;
+    const syncPreview = () => {
+      const shouldPlay = manualPlayback ?? (!motionPreference.matches && !navigator.connection?.saveData);
+      if (shouldPlay && visibleOnScreen && !document.hidden) {
+        if (!preview.getAttribute("src")) preview.src = preview.dataset.src;
+        preview.play().catch(() => {});
+      } else {
+        preview.pause();
+      }
+    };
+    const updateLabel = () => { previewToggle.textContent = preview.paused ? "Play preview" : "Pause preview"; };
+    previewToggle.hidden = false;
+    previewToggle.addEventListener("click", () => {
+      manualPlayback = preview.paused;
+      if (manualPlayback) visibleOnScreen = true;
+      syncPreview();
+    });
+    preview.addEventListener("play", updateLabel);
+    preview.addEventListener("pause", updateLabel);
+    preview.addEventListener("error", () => { previewToggle.hidden = true; });
+    document.addEventListener("visibilitychange", syncPreview);
+    motionPreference.addEventListener("change", () => { manualPlayback = null; syncPreview(); });
+    if ("IntersectionObserver" in window) {
+      const previewObserver = new IntersectionObserver(([entry]) => {
+        visibleOnScreen = entry.intersectionRatio >= .25;
+        syncPreview();
+      }, { threshold: .25 });
+      previewObserver.observe(preview);
+    }
+  }
+
+  /* ---------------- Selected work player ---------------- */
+  let playInReel = null, reelInit = null;
   const reel = $("#showreelMount"), tabs = $("#reelTabs"), reelInfo = $("#reelInfo");
   const reelList = projects.filter(p => p.video);
-  if (reel && !reelList.length) reel.closest("section").hidden = true;
+  if (reel && !reelList.length) $("#showreel").hidden = true;
   if (reel && reelList.length) {
     const channelUrl = { "SDMotion Studio": cfg.studio || "https://www.youtube.com/@sdmotionstudio-p8s", "Storyverse SD": cfg.youtube || "https://www.youtube.com/@subhashdubey-01" };
-    let reelItems = reelList.slice(), cur = reelList[0];
+    const featured = reelList.find(p => p.featured) || reelList[0];
+    let cur = featured;
     const ytLink = p => p.link || ((parseVideo(p.video) || {}).type !== "file" ? p.video : "");
     function stage(p, play) {
       cur = p;
@@ -77,8 +117,9 @@
       const yl = ytLink(p);
       if (reelInfo) reelInfo.innerHTML = `
         <div class="ri-text">
-          <p class="ri-meta">${p.channel ? `<a href="${esc(channelUrl[p.channel] || "#")}" target="_blank" rel="noopener">▶ ${esc(p.channel)}</a>` : ""}${p.category ? ` · ${esc(p.category)}` : ""}${p.year ? ` · ${esc(p.year)}` : ""}</p>
+          <p class="ri-meta">${esc(groupOf(p))}${p.year ? ` · ${esc(p.year)}` : ""}${channelUrl[p.channel] ? ` · <a href="${esc(channelUrl[p.channel])}" target="_blank" rel="noopener">${esc(p.channel)}</a>` : ""}</p>
           <h3>${esc(p.title)}</h3>
+          ${p.role ? `<p class="ri-desc"><strong>${esc(p.role)}</strong></p>` : ""}
           ${p.description ? `<p class="ri-desc">${esc(p.description)}</p>` : ""}
         </div>
         <div class="ri-actions">
@@ -96,24 +137,38 @@
       if (moveFocus) $("video, iframe, .ext-video", reel)?.focus({ preventScroll: true });
     });
     playInReel = p => { stage(p, true); reel.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" }); };
-    stageReel = stage;
     if (tabs) {
-      const chans = [...new Set(reelList.map(p => p.channel).filter(Boolean))];
-      tabs.innerHTML = ["All", ...chans].map((c, i) => `<button class="filter-btn${i === 0 ? " active" : ""}" data-ch="${esc(c)}">${esc(c)}<sup>${i === 0 ? reelList.length : reelList.filter(p => p.channel === c).length}</sup></button>`).join("");
+      const groups = [...new Set(projects.map(groupOf))];
+      tabs.innerHTML = ["", ...groups].map((group, i) => `<button type="button" class="filter-btn${i === 0 ? " active" : ""}" data-group="${esc(group)}" aria-pressed="${i === 0}">${esc(group || "All projects")}</button>`).join("");
       tabs.addEventListener("click", e => {
-        const b = e.target.closest(".filter-btn"); if (!b) return;
-        $$(".filter-btn", tabs).forEach(x => x.classList.toggle("active", x === b));
-        reelItems = b.dataset.ch === "All" ? reelList.slice() : reelList.filter(p => p.channel === b.dataset.ch);
-        visible = b.dataset.ch === "All" ? projects.slice() : projects.filter(p => p.channel === b.dataset.ch);
-        render(visible); stage(reelItems[0], false);
+        const button = e.target.closest(".filter-btn");
+        if (!button || button.classList.contains("active")) return;
+        $$(".filter-btn", tabs).forEach(item => {
+          item.classList.toggle("active", item === button);
+          item.setAttribute("aria-pressed", String(item === button));
+        });
+        visible = button.dataset.group ? projects.filter(p => groupOf(p) === button.dataset.group) : projects.slice();
+        render(visible);
+        const firstVideo = visible.find(p => p.video);
+        $("#showreel").hidden = !firstVideo;
+        if (firstVideo) stage(firstVideo, false);
+        else { reel.replaceChildren(); reelInfo?.replaceChildren(); }
       });
     }
+    $("#play-featured")?.addEventListener("click", e => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      if (tabs) $(".filter-btn", tabs)?.click();
+      preview?.pause();
+      stage(featured, true);
+      $("#showreel").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+      $("video, iframe, .ext-video", reel)?.focus({ preventScroll: true });
+    });
     reelInit = () => stage(cur, false);
   }
 
   /* ---------------- Work grid ---------------- */
   const grid = $("#projectGrid");
-  const filters = $("#filters");
   let visible = projects.slice();
 
   function card(p, i, list) {
@@ -167,7 +222,7 @@
       el.addEventListener("click", open);
       el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
       const v = $("video", el);
-      if (v && finePointer) {
+      if (v && finePointer && !reduceMotion) {
         el.addEventListener("mouseenter", () => {
           if (!v.src) { v.src = v.dataset.src; v.addEventListener("canplay", () => v.classList.add("ready"), { once: true }); }
           v.play().catch(() => {});
@@ -177,22 +232,6 @@
     });
     observeReveals();
     bindCursorTargets();
-  }
-
-  if (filters) {
-    const cats = [...new Set(projects.map(p => p.category).filter(Boolean))];
-    if (cats.length > 1) {
-      filters.innerHTML = ["All", ...cats].map((c, i) => {
-        const n = i === 0 ? projects.length : projects.filter(p => p.category === c).length;
-        return `<button class="filter-btn${i === 0 ? " active" : ""}" data-filter="${esc(c)}" role="tab" aria-selected="${i === 0}">${esc(c)}<sup>${n}</sup></button>`;
-      }).join("");
-      filters.addEventListener("click", e => {
-        const b = e.target.closest(".filter-btn"); if (!b) return;
-        $$(".filter-btn", filters).forEach(x => { x.classList.toggle("active", x === b); x.setAttribute("aria-selected", String(x === b)); });
-        visible = b.dataset.filter === "All" ? projects.slice() : projects.filter(p => p.category === b.dataset.filter);
-        render(visible);
-      });
-    }
   }
 
   /* ---------------- Modal ---------------- */
@@ -213,7 +252,7 @@
     const mv = parseVideo(p.video);
     const mm = $("#modalMedia");
     mm.classList.toggle("vertical", !!(p.vertical ?? (mv && mv.vertical)));
-    mm.innerHTML = mv ? embedHTML(mv, thumbOf(p)) : `<img src="${esc(thumbOf(p))}" alt="${esc(p.title)}">`;
+    mm.innerHTML = mv ? embedHTML(mv, thumbOf(p), false) : `<img src="${esc(thumbOf(p))}" alt="${esc(p.title)}">`;
     const ml = $("#modalLink");
     if (ml) {
       const lv = p.link ? parseVideo(p.link) : (mv && mv.type !== "file" ? mv : null);
@@ -280,17 +319,6 @@
   }
   observeReveals();
 
-  /* ---------------- Counters ---------------- */
-  if ("IntersectionObserver" in window && !reduceMotion) {
-    const co = new IntersectionObserver(es => es.forEach(e => {
-      if (!e.isIntersecting) return;
-      const el = e.target, to = Number(el.dataset.count), dec = (el.dataset.count.split(".")[1] || "").length, t0 = performance.now(), dur = 1400;
-      const tick = t => { const k = Math.min(1, (t - t0) / dur); el.textContent = (to * (1 - Math.pow(1 - k, 3))).toFixed(dec); if (k < 1) requestAnimationFrame(tick); };
-      requestAnimationFrame(tick); co.unobserve(el);
-    }), { threshold: .6 });
-    $$("[data-count]").forEach(el => { el.textContent = "0"; co.observe(el); });
-  }
-
   /* ---------------- Nav: hide on scroll down, active link, progress ---------------- */
   const navWrap = $(".nav-wrap"), bar = $(".progress span");
   let lastY = scrollY;
@@ -345,7 +373,7 @@
     bindCursorTargets();
 
     // magnetic buttons
-    $$(".btn, .nav-cta, .play-btn, .spin-badge").forEach(el => {
+    $$(".btn, .nav-cta, .play-btn").forEach(el => {
       el.addEventListener("mousemove", e => { const r = el.getBoundingClientRect(); el.style.translate = `${(e.clientX - r.left - r.width / 2) * .15}px ${(e.clientY - r.top - r.height / 2) * .2}px`; });
       el.addEventListener("mouseleave", () => { el.style.translate = ""; });
     });
