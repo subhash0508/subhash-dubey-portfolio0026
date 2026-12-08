@@ -679,7 +679,7 @@ body { background: #09090b; }
 .spin-badge { left: auto; right: 2%; bottom: 2%; width: 104px; height: 104px; }
 
 /* ---- Work + showreel ---- */
-.anchor { position: absolute; top: -80px; }
+#showreel { scroll-margin-top: 100px; }
 .work { position: relative; }
 .player-wrap { border-radius: calc(var(--radius) + 6px); padding: 10px; background: linear-gradient(140deg, rgba(255,91,31,.35), rgba(255,255,255,.04) 35%, rgba(255,255,255,.04) 65%, rgba(255,179,107,.25)); box-shadow: 0 40px 120px -40px rgba(255,91,31,.45); margin-bottom: 40px; }
 .player-wrap .reel { border-radius: var(--radius); border: 0; }

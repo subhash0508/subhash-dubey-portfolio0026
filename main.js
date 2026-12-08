@@ -88,7 +88,13 @@
       $(".ri-more", reelInfo)?.addEventListener("click", () => openProject(p.id));
       $$(".project-card", grid).forEach(el => el.classList.toggle("now", Number(el.dataset.id) === p.id));
     }
-    reel.addEventListener("click", e => { if (!reel.classList.contains("playing")) { e.preventDefault(); stage(cur, true); } });
+    reel.addEventListener("click", e => {
+      if (reel.classList.contains("playing")) return;
+      const moveFocus = e.target.closest(".play-btn") === document.activeElement;
+      e.preventDefault();
+      stage(cur, true);
+      if (moveFocus) $("video, iframe, .ext-video", reel)?.focus({ preventScroll: true });
+    });
     playInReel = p => { stage(p, true); reel.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" }); };
     stageReel = stage;
     if (tabs) {
@@ -194,7 +200,7 @@
   function openProject(id) {
     idx = Math.max(0, visible.findIndex(p => p.id === id));
     const p = visible[idx]; if (!p || !modal) return;
-    lastFocus = document.activeElement;
+    if (!modal.classList.contains("open")) lastFocus = document.activeElement;
     $("#modalCategory").innerHTML = `<span>${pad(p.id)}</span> ${esc(p.category || "")} · ${esc(p.year || "")}`;
     $("#modalTitle").textContent = p.title;
     $("#modalRole").textContent = p.role || "";
@@ -227,7 +233,8 @@
     if (!modal?.classList.contains("open")) return;
     modal.classList.remove("open"); modal.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
-    setTimeout(() => { $("#modalMedia").innerHTML = ""; $("#modalGallery").innerHTML = ""; }, 300);
+    $("#modalMedia").replaceChildren();
+    $("#modalGallery").replaceChildren();
     lastFocus?.focus?.();
   }
   const move = d => { if (visible.length < 2) return; idx = (idx + d + visible.length) % visible.length; openProject(visible[idx].id); };
@@ -244,14 +251,26 @@
 
   /* ---------------- Mobile menu ---------------- */
   const menuBtn = $(".menu-btn"), menu = $(".mobile-menu");
-  const setMenu = open => {
-    menu.classList.toggle("open", open);
-    menuBtn.setAttribute("aria-expanded", String(open));
-    menu.setAttribute("aria-hidden", String(!open));
-    document.body.style.overflow = open ? "hidden" : "";
-  };
-  menuBtn?.addEventListener("click", () => setMenu(!menu.classList.contains("open")));
-  $$("a", menu).forEach(a => a.addEventListener("click", () => setMenu(false)));
+  if (menuBtn && menu) {
+    const mobileNav = matchMedia("(max-width: 860px)");
+    const setMenu = open => {
+      menu.classList.toggle("open", open);
+      menuBtn.setAttribute("aria-expanded", String(open));
+      menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+      menu.setAttribute("aria-hidden", String(!open));
+      document.body.style.overflow = open ? "hidden" : "";
+    };
+    menuBtn.addEventListener("click", () => setMenu(!menu.classList.contains("open")));
+    $$("a", menu).forEach(a => a.addEventListener("click", () => setMenu(false)));
+    document.addEventListener("keydown", e => {
+      if (e.defaultPrevented || e.key !== "Escape" || !menu.classList.contains("open")) return;
+      setMenu(false);
+      menuBtn.focus();
+    });
+    mobileNav.addEventListener("change", e => {
+      if (!e.matches && menu.classList.contains("open")) setMenu(false);
+    });
+  }
 
   /* ---------------- Reveal on scroll ---------------- */
   function observeReveals() {

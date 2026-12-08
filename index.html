@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="assets/images/subhash-portrait.webp">
-  <link rel="stylesheet" href="style.css?v=20261204a">
+  <link rel="stylesheet" href="style.css?v=20261208a">
 </head>
 <body>
   <div class="bg-aurora" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i><b class="beam b1"></b><b class="beam b2"></b></div>
@@ -42,9 +42,9 @@
         <a href="#contact">Contact</a>
       </div>
       <a class="nav-cta" href="#contact" data-cursor="Say hi"><i class="pulse"></i>Available for work</a>
-      <button class="menu-btn" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
+      <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span></button>
     </nav>
-    <div class="mobile-menu" aria-hidden="true">
+    <div id="mobile-menu" class="mobile-menu" aria-hidden="true">
       <a href="#work"><small>01</small>Work</a>
       <a href="#about"><small>02</small>About</a>
       <a href="#services"><small>03</small>Services</a>
@@ -76,12 +76,13 @@
           </p>
           <div class="hero-actions reveal d3">
             <a class="btn btn-primary" href="#work" data-cursor="View">View my work <span class="arr">↘</span></a>
+            <a class="btn btn-ghost" href="#showreel">Watch showreel <span class="arr" aria-hidden="true">▶</span></a>
             <a class="btn btn-ghost" href="assets/Subhash-Dubey-Resume-2026.pdf" target="_blank" rel="noopener" data-cursor="PDF">Download resume <span class="arr">↓</span></a>
           </div>
           <dl class="hero-stats reveal d4">
             <div><dt><span data-count="6">6</span>+</dt><dd>Years in motion<br>&amp; video</dd></div>
             <div><dt><span data-count="18">18</span>%</dt><dd>Performance<br>increment, StudyIQ</dd></div>
-            <div><dt><span data-count="20">20</span></dt><dd>Software <div><dt><span data-count="20">20</span>+</dt><dd>Creative &amp; AI<br>tools in stack</dd></div>amp; AI<br>tools in stack</dd></div>
+            <div><dt><span data-count="20">20</span>+</dt><dd>Software &amp; AI<br>tools in stack</dd></div>
             <div><dt>★</dt><dd>Prashasti Award<br>Bhaskar English</dd></div>
           </dl>
         </div>
@@ -111,7 +112,6 @@
 
     <!-- ============ WORK + SHOWREEL ============ -->
     <section id="work" class="section work">
-      <span id="showreel" class="anchor"></span>
       <div class="container">
         <div class="section-head split-head reveal">
           <div>
@@ -121,7 +121,7 @@
           <p class="head-note">All videos from my two YouTube channels. Tap any project to play it in the player — no need to leave the page.</p>
         </div>
         <div id="reelTabs" class="filters reveal" aria-label="Channels"></div>
-        <div class="player-wrap reveal">
+        <div id="showreel" class="player-wrap reveal">
           <div id="showreelMount" class="reel" data-cursor="Play"></div>
           <div id="reelInfo" class="reel-info"></div>
         </div>
@@ -538,6 +538,6 @@
 
   <script src="config.js?v=20261204a"></script>
   <script src="projects.js?v=20261204a"></script>
-  <script src="main.js?v=20261204a"></script>
+  <script src="main.js?v=20261208a"></script>
 </body>
 </html>
