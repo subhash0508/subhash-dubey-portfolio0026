@@ -25,6 +25,7 @@
     .bhaskar-preview-inner p { margin-block: .65rem 1rem; }
     .bhaskar-preview-slide { display: block; overflow: hidden; border: 1px solid currentColor; border-radius: .75rem; }
     .bhaskar-preview-slide img { display: block; width: 100%; height: auto; aspect-ratio: 730 / 411; object-fit: cover; }
+    .bhaskar-preview-slide[data-gif] img { object-fit: contain; background: var(--bg-2); }
     .bhaskar-preview-slide span { display: block; padding: .65rem 1rem; }
     .bhaskar-preview-controls { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
     .bhaskar-preview-controls button { color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 2rem; padding: .4rem .8rem; }
@@ -99,10 +100,14 @@
         <div>
           <h2 id="bhaskar-preview-title">Dainik Bhaskar English</h2>
           <p>Selected motion graphics from my newsroom work.</p>
-          <a class="case-link" href="#bhaskar-work">See all three stories ↓</a>
+          <a class="case-link" href="#bhaskar-work">See all stories ↓</a>
         </div>
         <div>
-          <a class="bhaskar-preview-slide" href="https://www.bhaskarenglish.in/originals/video/bjp-congress-delimitation-impact-gerrymandering-vs-dummymandering-election-2029-139875644.html?type=video" target="_blank" rel="noopener">
+          <a class="bhaskar-preview-slide" data-gif="assets/images/bhaskar-tiger.gif" href="https://www.bhaskarenglish.in/originals/news/vandalur-zoo-tiger-escape-memes-vs-police-search-operation-ai-videos-139935243.html" target="_blank" rel="noopener">
+            <img src="assets/images/bhaskar-tiger.webp" alt="AI-generated tiger in the Bhaskar English newsroom" loading="lazy" width="480" height="360">
+            <span>Vandalur Tiger Explainer · AI video by Subhash Dubey</span>
+          </a>
+          <a class="bhaskar-preview-slide" href="https://www.bhaskarenglish.in/originals/video/bjp-congress-delimitation-impact-gerrymandering-vs-dummymandering-election-2029-139875644.html?type=video" target="_blank" rel="noopener" hidden>
             <img src="https://images.bhaskarassets.com/thumb/730x0/web2images/1884/2026/12/03/cover_1796300235248.jpg" alt="" loading="lazy" width="730" height="411">
             <span>Delimitation and the 2029 election ↗</span>
           </a>
@@ -177,6 +182,17 @@
               <section id="bhaskar-work" class="bhaskar-work" aria-labelledby="bhaskar-work-title">
                 <h3 id="bhaskar-work-title">Published work at Bhaskar English</h3>
                 <div class="bhaskar-projects">
+                  <a class="project-card bhaskar-project" href="https://www.bhaskarenglish.in/originals/news/vandalur-zoo-tiger-escape-memes-vs-police-search-operation-ai-videos-139935243.html" target="_blank" rel="noopener">
+                    <div class="project-media">
+                      <img src="assets/images/bhaskar-tiger.webp" alt="" loading="lazy" width="480" height="360">
+                      <span class="project-badge">Originals</span>
+                    </div>
+                    <div class="bhaskar-project-info">
+                      <h4>Vandalur Tiger Explainer</h4>
+                      <p>AI video: Subhash Dubey</p>
+                      <span class="case-link">View the Bhaskar English feature</span>
+                    </div>
+                  </a>
                   <a class="project-card bhaskar-project" href="https://www.bhaskarenglish.in/originals/video/bjp-congress-delimitation-impact-gerrymandering-vs-dummymandering-election-2029-139875644.html?type=video" target="_blank" rel="noopener">
                     <div class="project-media">
                       <img src="https://images.bhaskarassets.com/thumb/730x0/web2images/1884/2026/12/03/cover_1796300235248.jpg" alt="" loading="lazy" width="730" height="411">
@@ -533,6 +549,9 @@
       const slides = [...preview.querySelectorAll('.bhaskar-preview-slide')];
       const controls = preview.querySelector('.bhaskar-preview-controls');
       const toggle = controls.querySelector('[data-preview-toggle]');
+      const tigerSlide = preview.querySelector('[data-gif]');
+      const tigerImage = tigerSlide.querySelector('img');
+      const tigerPoster = tigerImage.getAttribute('src');
       const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
       let index = 0;
       let playing = !reducedMotion.matches;
@@ -544,14 +563,23 @@
         slides[index].hidden = false;
       }
 
+      function scheduleRotation() {
+        const delay = slides[index] === tigerSlide ? 12000 : 5000;
+        timer = setTimeout(() => {
+          if (document.hidden || preview.matches(':hover, :focus-within')) {
+            scheduleRotation();
+            return;
+          }
+          showSlide(1);
+          updateRotation();
+        }, delay);
+      }
+
       function updateRotation() {
-        clearInterval(timer);
-        toggle.textContent = playing ? 'Pause rotation' : 'Play rotation';
-        if (playing) {
-          timer = setInterval(() => {
-            if (!document.hidden && !preview.matches(':hover, :focus-within')) showSlide(1);
-          }, 5000);
-        }
+        clearTimeout(timer);
+        toggle.textContent = playing ? 'Pause previews' : 'Play previews';
+        tigerImage.src = playing && slides[index] === tigerSlide ? tigerSlide.dataset.gif : tigerPoster;
+        if (playing) scheduleRotation();
       }
 
       controls.querySelectorAll('[data-preview-step]').forEach(button => {
