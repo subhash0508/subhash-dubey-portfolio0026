@@ -90,7 +90,16 @@
   }
 
   const sportsReel = $(".sports-reel"), sportsLoading = $(".sports-loading");
-  if (sportsReel && sportsLoading) {
+  const sportsSound = $(".sports-sound");
+  if (sportsReel && sportsLoading && sportsSound) {
+    const updateSoundButton = () => { sportsSound.hidden = !sportsReel.muted && sportsReel.volume > 0; };
+    updateSoundButton();
+    sportsReel.addEventListener("volumechange", updateSoundButton);
+    sportsSound.addEventListener("click", () => {
+      sportsReel.muted = false;
+      if (sportsReel.volume === 0) sportsReel.volume = 1;
+      sportsReel.play().catch(hideLoading);
+    });
     const showLoading = () => {
       sportsLoading.textContent = "Loading video…";
       sportsLoading.hidden = false;
@@ -110,7 +119,6 @@
           return;
         }
         if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        sportsReel.muted = true;
         if (sportsReel.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) showLoading();
         sportsReel.play().catch(hideLoading);
       }, { threshold: .35 });

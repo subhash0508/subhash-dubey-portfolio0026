@@ -607,6 +607,11 @@ html:not(.js) .meter span { transform: none; }
   padding: 8px 14px; border-radius: 8px; background: #0b0b0ce8; color: var(--text);
   white-space: nowrap; pointer-events: none;
 }
+.sports-sound {
+  position: absolute; top: 12px; right: 12px;
+  min-height: 44px; padding: 8px 14px; border: 1px solid #fff5; border-radius: 999px;
+  background: #131011; color: var(--text); font-size: 14px;
+}
 .sports-reel { display: block; width: 100%; height: clamp(280px, 65vh, 640px); background: #0b0b0c; }
 .sports-branding h4 { font-size: clamp(24px, 3vw, 38px); line-height: 1.1; }
 .sports-branding p:not(.label) { margin-top: 14px; color: var(--muted); max-width: 72ch; }
