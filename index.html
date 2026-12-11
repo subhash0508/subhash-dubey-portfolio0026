@@ -599,11 +599,11 @@
         }, delay);
       }
 
-      function updateRotation() {
+      function updateRotation(playSelectedPreview = playing) {
         clearTimeout(timer);
         toggle.textContent = playing ? 'Pause previews' : 'Play previews';
         tigerImage.src = playing && slides[index] === tigerSlide ? tigerSlide.dataset.gif : tigerPoster;
-        if (playing && slides[index].contains(sportsVideo) && !document.hidden) {
+        if (playSelectedPreview && slides[index].contains(sportsVideo) && !document.hidden) {
           sportsVideo.play().catch(() => {});
         } else {
           sportsVideo.pause();
@@ -615,7 +615,7 @@
         button.addEventListener('click', () => {
           playing = false;
           showSlide(Number(button.dataset.previewStep));
-          updateRotation();
+          updateRotation(!reducedMotion.matches);
         });
       });
       toggle.addEventListener('click', () => {
