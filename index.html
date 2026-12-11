@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261211b">
+  <link rel="stylesheet" href="style.css?v=20261211c">
   <style>
     #bhaskar-preview { padding-block: clamp(2rem, 5vw, 4rem); }
     .bhaskar-preview-inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: clamp(1rem, 5vw, 4rem); align-items: center; }
@@ -185,9 +185,12 @@
               <section id="bhaskar-work" class="bhaskar-work" aria-labelledby="bhaskar-work-title">
                 <h3 id="bhaskar-work-title">Published work at Bhaskar English</h3>
                 <article id="sports-branding" class="sports-branding" aria-labelledby="sports-branding-title">
-                  <video class="sports-reel" controls playsinline preload="none" aria-label="Beyond the Field full sports branding reel">
-                    <source src="assets/videos/beyond-the-field.mp4" type="video/mp4">
-                  </video>
+                  <div class="sports-player">
+                    <video class="sports-reel" controls muted playsinline preload="metadata" aria-label="Beyond the Field full sports branding reel">
+                      <source src="assets/videos/beyond-the-field.mp4" type="video/mp4">
+                    </video>
+                    <span class="sports-loading" role="status" hidden></span>
+                  </div>
                   <div class="editorial-case-copy">
                     <p class="label">Sports branding</p>
                     <h4 id="sports-branding-title">Beyond the Field</h4>
@@ -557,7 +560,7 @@
 
   <script src="config.js?v=20261204a"></script>
   <script src="projects.js?v=20261208b"></script>
-  <script src="main.js?v=20261211b"></script>
+  <script src="main.js?v=20261211c"></script>
   <script>
     {
       const preview = document.querySelector('#bhaskar-preview');

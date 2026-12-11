@@ -89,6 +89,35 @@
     }
   }
 
+  const sportsReel = $(".sports-reel"), sportsLoading = $(".sports-loading");
+  if (sportsReel && sportsLoading) {
+    const showLoading = () => {
+      sportsLoading.textContent = "Loading video…";
+      sportsLoading.hidden = false;
+    };
+    const hideLoading = () => { sportsLoading.hidden = true; };
+
+    sportsReel.addEventListener("waiting", showLoading);
+    ["playing", "pause", "ended", "error"].forEach(event => {
+      sportsReel.addEventListener(event, hideLoading);
+    });
+
+    if ("IntersectionObserver" in window) {
+      const autoplayObserver = new IntersectionObserver(([entry]) => {
+        if (entry.intersectionRatio < .35) {
+          sportsReel.pause();
+          hideLoading();
+          return;
+        }
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        sportsReel.muted = true;
+        if (sportsReel.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) showLoading();
+        sportsReel.play().catch(hideLoading);
+      }, { threshold: .35 });
+      autoplayObserver.observe(sportsReel);
+    }
+  }
+
   /* ---------------- Selected work player ---------------- */
   let playInReel = null, reelInit = null;
   const reel = $("#showreelMount"), tabs = $("#reelTabs"), reelInfo = $("#reelInfo");
