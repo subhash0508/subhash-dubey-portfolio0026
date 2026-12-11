@@ -63,7 +63,6 @@
     const syncPreview = () => {
       const shouldPlay = manualPlayback ?? (!motionPreference.matches && !navigator.connection?.saveData);
       if (shouldPlay && visibleOnScreen && !document.hidden) {
-        if (!preview.getAttribute("src")) preview.src = preview.dataset.src;
         preview.play().catch(() => {});
       } else {
         preview.pause();
@@ -155,15 +154,6 @@
         else { reel.replaceChildren(); reelInfo?.replaceChildren(); }
       });
     }
-    $("#play-featured")?.addEventListener("click", e => {
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      e.preventDefault();
-      if (tabs) $(".filter-btn", tabs)?.click();
-      preview?.pause();
-      stage(featured, true);
-      $("#showreel").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
-      $("video, iframe, .ext-video", reel)?.focus({ preventScroll: true });
-    });
     reelInit = () => stage(cur, false);
   }
 
