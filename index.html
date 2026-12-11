@@ -24,8 +24,8 @@
     .bhaskar-preview-inner h2 { font-size: clamp(1.8rem, 4vw, 3.25rem); line-height: 1.1; }
     .bhaskar-preview-inner p { margin-block: .65rem 1rem; }
     .bhaskar-preview-slide { display: block; overflow: hidden; border: 1px solid currentColor; border-radius: .75rem; }
-    .bhaskar-preview-slide img { display: block; width: 100%; height: auto; aspect-ratio: 730 / 411; object-fit: cover; }
-    .bhaskar-preview-slide[data-gif] img { object-fit: contain; background: var(--bg-2); }
+    .bhaskar-preview-slide img, .bhaskar-preview-slide video { display: block; width: 100%; height: auto; aspect-ratio: 730 / 411; object-fit: cover; }
+    .bhaskar-preview-slide[data-gif] img, .bhaskar-preview-slide video { object-fit: contain; background: var(--bg-2); }
     .bhaskar-preview-slide span { display: block; padding: .65rem 1rem; }
     .bhaskar-preview-controls { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
     .bhaskar-preview-controls button { color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 2rem; padding: .4rem .8rem; }
@@ -121,6 +121,10 @@
           <a class="bhaskar-preview-slide" href="https://www.bhaskarenglish.in/lifestyle/video/winter-diet-tips-seasonal-fruits-vegetables-stay-hydrated-2026-139907486.html?type=video" target="_blank" rel="noopener" hidden>
             <img src="https://images.bhaskarassets.com/thumb/730x0/web2images/1884/2026/12/06/cover_1796568718560.jpg" alt="" loading="lazy" width="730" height="411">
             <span>Winter foods and hydration ↗</span>
+          </a>
+          <a class="bhaskar-preview-slide" href="#sports-branding" hidden>
+            <video muted playsinline loop preload="none" aria-hidden="true" src="assets/videos/beyond-the-field-preview.mp4"></video>
+            <span>Beyond the Field · Watch full reel</span>
           </a>
           <div class="bhaskar-preview-controls" role="group" aria-label="Story preview controls" hidden>
             <button type="button" data-preview-step="-1">Previous</button>
@@ -568,6 +572,7 @@
       const slides = [...preview.querySelectorAll('.bhaskar-preview-slide')];
       const controls = preview.querySelector('.bhaskar-preview-controls');
       const toggle = controls.querySelector('[data-preview-toggle]');
+      const sportsVideo = preview.querySelector('video');
       const tigerSlide = preview.querySelector('[data-gif]');
       const tigerImage = tigerSlide.querySelector('img');
       const tigerPoster = tigerImage.getAttribute('src');
@@ -583,7 +588,7 @@
       }
 
       function scheduleRotation() {
-        const delay = slides[index] === tigerSlide ? 12000 : 5000;
+        const delay = slides[index] === tigerSlide ? 12000 : slides[index].contains(sportsVideo) ? 8000 : 5000;
         timer = setTimeout(() => {
           if (document.hidden || preview.matches(':hover, :focus-within')) {
             scheduleRotation();
@@ -598,6 +603,11 @@
         clearTimeout(timer);
         toggle.textContent = playing ? 'Pause previews' : 'Play previews';
         tigerImage.src = playing && slides[index] === tigerSlide ? tigerSlide.dataset.gif : tigerPoster;
+        if (playing && slides[index].contains(sportsVideo) && !document.hidden) {
+          sportsVideo.play().catch(() => {});
+        } else {
+          sportsVideo.pause();
+        }
         if (playing) scheduleRotation();
       }
 
