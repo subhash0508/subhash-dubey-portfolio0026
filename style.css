@@ -480,8 +480,7 @@ em { font-family: var(--f-serif); font-style: italic; font-weight: 400; color: v
 
 /* AI skills */
 .meter { height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .08); overflow: hidden; }
-.meter span { display: block; height: 100%; width: var(--v); background: linear-gradient(90deg, var(--accent), var(--accent-2)); transform-origin: 0 50%; transform: scaleX(0); transition: transform 1.4s var(--ease) .3s; }
-html:not(.js) .meter span { transform: none; }
+.meter span { display: block; height: 100%; width: var(--v); background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
 
 /* =========================================================================
    RECOGNITION
@@ -514,7 +513,6 @@ html:not(.js) .meter span { transform: none; }
 .tool-txt b { font-weight: 600; font-size: 16px; }
 .tool-txt small { color: var(--muted); font-size: 13px; }
 .tool-txt .meter { margin-top: 8px; }
-.tool.visible .meter span { transform: none; }
 .tool-score { font: 700 22px var(--f-display); letter-spacing: -.02em; }
 .tool-score i { font: 400 13px var(--f-body); color: var(--muted); font-style: normal; }
 

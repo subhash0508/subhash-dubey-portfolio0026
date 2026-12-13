@@ -360,7 +360,7 @@
     const so = new IntersectionObserver(es => es.forEach(e => {
       if (e.isIntersecting) links.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + e.target.id));
     }), { rootMargin: "-45% 0px -50% 0px" });
-    ["work", "about", "services", "experience", "recognition", "contact"].forEach(id => { const s = document.getElementById(id); if (s) so.observe(s); });
+    ["work", "about", "services", "experience", "recognition", "toolkit", "contact"].forEach(id => { const s = document.getElementById(id); if (s) so.observe(s); });
   }
 
   /* ---------------- Copy email ---------------- */
