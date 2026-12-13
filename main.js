@@ -10,7 +10,7 @@
   const pad = n => String(n).padStart(2, "0");
   const finePointer = matchMedia("(pointer: fine)").matches;
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let io, idx = 0, lastFocus = null;
+  let idx = 0, lastFocus = null;
 
   // Only show projects that have real content (placeholder titles start with "[")
   const allProjects = Array.isArray(window.PROJECTS) ? window.PROJECTS : [];
@@ -58,9 +58,9 @@
   if (preview && previewToggle) {
     const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
     let visibleOnScreen = false, manualPlayback = null;
-    let pageReady = document.readyState === "complete";
+    let heroPainted = false;
     const syncPreview = () => {
-      const shouldPlay = manualPlayback ?? (pageReady && !motionPreference.matches && !navigator.connection?.saveData);
+      const shouldPlay = manualPlayback ?? (heroPainted && !motionPreference.matches && !navigator.connection?.saveData);
       if (shouldPlay && visibleOnScreen && !document.hidden) {
         preview.play().catch(() => {});
       } else {
@@ -77,7 +77,13 @@
     preview.addEventListener("play", updateLabel);
     preview.addEventListener("pause", updateLabel);
     preview.addEventListener("error", () => { previewToggle.hidden = true; });
-    window.addEventListener("load", () => { pageReady = true; syncPreview(); }, { once: true });
+    const heroArt = $(".hero-art");
+    Promise.resolve(heroArt?.decode()).catch(() => {}).then(() => {
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        heroPainted = true;
+        syncPreview();
+      }));
+    });
     document.addEventListener("visibilitychange", syncPreview);
     motionPreference.addEventListener("change", () => { manualPlayback = null; syncPreview(); });
     if ("IntersectionObserver" in window) {
@@ -123,6 +129,15 @@
         sportsReel.play().catch(hideLoading);
       }, { threshold: .35 });
       autoplayObserver.observe(sportsReel);
+      if (!navigator.connection?.saveData && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const preloadObserver = new IntersectionObserver(([entry]) => {
+          if (entry.isIntersecting) {
+            sportsReel.preload = "metadata";
+            preloadObserver.disconnect();
+          }
+        }, { rootMargin: "320px 0px" });
+        preloadObserver.observe(sportsReel);
+      }
     }
   }
 
@@ -208,7 +223,7 @@
     const preview = p.previewVideo || (pv && pv.type === "file" ? p.video : "");
     const vid = preview ? `<video muted loop playsinline preload="none" data-src="${esc(preview)}" aria-hidden="true"></video>` : "";
     return `
-      <article class="project-card reveal${feature ? " feature" : ""}" data-id="${p.id}" tabindex="0" role="button" aria-label="Open project: ${esc(p.title)}" data-cursor="View">
+      <article class="project-card${feature ? " feature" : ""}" data-id="${p.id}" tabindex="0" role="button" aria-label="Open project: ${esc(p.title)}" data-cursor="View">
         <div class="project-media">
           <div class="media-fallback">${pv && pv.site && pv.type !== "file" ? "▶ " + esc(pv.site.toUpperCase()) : "SUBHASH DUBEY / " + pad(p.id)}</div>
           ${thumb}${vid}
@@ -225,13 +240,13 @@
   function extraCards(list) {
     const behance = cfg.behance || "https://www.behance.net/subhashdubey";
     const cards = [`
-      <a class="more-card reveal" href="${esc(behance)}" target="_blank" rel="noopener" data-cursor="Behance">
+      <a class="more-card" href="${esc(behance)}" target="_blank" rel="noopener" data-cursor="Behance">
         <span class="label"><span>+</span> More work</span>
         <div><h3>See the full<br>archive on <em>Behance.</em></h3></div>
         <span class="arrow">↗</span>
       </a>`];
     cards.push(`
-      <a class="more-card solid reveal" href="#contact" data-cursor="Talk">
+      <a class="more-card solid" href="#contact" data-cursor="Talk">
         <span class="label"><span>→</span> Your project</span>
         <div><h3>Got a story<br>that needs to <em>move?</em></h3><p>Let's build it together.</p></div>
         <span class="arrow">↗</span>
@@ -257,7 +272,6 @@
         el.addEventListener("mouseleave", () => v.pause());
       }
     });
-    observeReveals();
     bindCursorTargets();
   }
 
@@ -337,14 +351,6 @@
       if (!e.matches && menu.classList.contains("open")) setMenu(false);
     });
   }
-
-  /* ---------------- Reveal on scroll ---------------- */
-  function observeReveals() {
-    if (!("IntersectionObserver" in window) || reduceMotion) { $$(".reveal").forEach(x => x.classList.add("visible")); return; }
-    io = io || new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("visible"); io.unobserve(e.target); } }), { threshold: .12, rootMargin: "0px 0px -40px 0px" });
-    $$(".reveal:not(.visible)").forEach(el => io.observe(el));
-  }
-  observeReveals();
 
   /* ---------------- Nav: hide on scroll down, active link, progress ---------------- */
   const navWrap = $(".nav-wrap"), bar = $(".progress span");

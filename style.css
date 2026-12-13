@@ -65,7 +65,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
   background: var(--bg);
@@ -166,14 +166,8 @@ em { font-family: var(--f-serif); font-style: italic; font-weight: 400; color: v
 .split-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap; }
 .head-note { max-width: 380px; margin: 0; color: var(--muted); font-size: 15px; }
 
-/* ---------- Reveal ---------- */
-.js .reveal { opacity: 0; transform: translateY(28px); transition: opacity 1s var(--ease), transform 1s var(--ease); }
-.js .reveal.visible { opacity: 1; transform: none; }
 .mask { display: block; overflow: hidden; padding-bottom: .04em; }
 .hero-copy .reveal-up { display: inline-block; }
-.js .hero-copy .reveal { opacity: 1; transform: none; }
-.d1 { transition-delay: .1s !important; } .d2 { transition-delay: .2s !important; }
-.d3 { transition-delay: .3s !important; } .d4 { transition-delay: .4s !important; }
 
 /* =========================================================================
    HERO
@@ -496,7 +490,6 @@ em { font-family: var(--f-serif); font-style: italic; font-weight: 400; color: v
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
-  .js .reveal, .js .reveal-up { opacity: 1; transform: none; }
 }
 
 @media (max-width: 860px) { .more-card { min-height: 220px; } }
