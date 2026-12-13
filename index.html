@@ -2,7 +2,6 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Cache-Control" content="no-cache">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b0b0c">
   <meta name="description" content="Subhash Dubey, Senior Motion Graphics Designer at Bhaskar English. Selected broadcast design, animated maps, data graphics and title work, with experience in video editing.">
@@ -16,8 +15,9 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ff5b1f'/%3E%3Ctext x='50%25' y='58%25' text-anchor='middle' font-family='Arial' font-weight='700' font-size='28' fill='%230b0b0c'%3ESD%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261211e">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"></noscript>
+  <link rel="stylesheet" href="style.css?v=20261213a">
   <style>
     #bhaskar-preview { padding-block: clamp(2rem, 5vw, 4rem); }
     .bhaskar-preview-inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: clamp(1rem, 5vw, 4rem); align-items: center; }
@@ -25,7 +25,7 @@
     .bhaskar-preview-inner p { margin-block: .65rem 1rem; }
     .bhaskar-preview-slide { display: block; overflow: hidden; border: 1px solid currentColor; border-radius: .75rem; }
     .bhaskar-preview-slide img, .bhaskar-preview-slide video { display: block; width: 100%; height: auto; aspect-ratio: 730 / 411; object-fit: cover; }
-    .bhaskar-preview-slide[data-gif] img, .bhaskar-preview-slide video { object-fit: contain; background: var(--bg-2); }
+    .bhaskar-preview-slide[data-animated-image] img, .bhaskar-preview-slide video { object-fit: contain; background: var(--bg-2); }
     .bhaskar-preview-slide span { display: block; padding: .65rem 1rem; }
     .bhaskar-preview-controls { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
     .bhaskar-preview-controls button { color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 2rem; padding: .4rem .8rem; }
@@ -67,7 +67,7 @@
   <main>
     <!-- ============ HERO ============ -->
     <section id="home" class="hero" aria-labelledby="hero-title">
-      <img class="hero-art" src="assets/images/orbital-hero.webp" alt="" width="1536" height="1024" fetchpriority="high">
+      <img class="hero-art" src="assets/images/orbital-hero.webp" srcset="assets/images/orbital-hero-768.webp 768w, assets/images/orbital-hero.webp 1536w" sizes="(max-width: 860px) 100vw, 90vw" alt="" width="1536" height="1024" fetchpriority="high">
       <div class="container hero-inner">
         <div class="hero-copy">
           <p class="hero-eyebrow reveal">Senior Motion Graphics Designer &amp; Video Editor</p>
@@ -81,10 +81,10 @@
             <a class="btn btn-ghost" href="assets/Subhash-Dubey-Resume-2026.pdf?v=20261208" target="_blank" rel="noopener">Download résumé</a>
           </div>
         </div>
-        <img class="hero-portrait" src="assets/images/subhash-portrait.webp" alt="Subhash Dubey" width="900" height="900">
+        <img class="hero-portrait" src="assets/images/subhash-portrait-400.webp" decoding="async" alt="Subhash Dubey" width="900" height="900">
         <figure class="hero-preview">
           <div class="hero-preview-media">
-            <video id="motion-preview" width="360" height="640" preload="metadata" muted playsinline loop aria-hidden="true" src="assets/videos/beyond-the-field-preview.mp4"></video>
+            <video id="motion-preview" width="360" height="640" preload="none" muted playsinline loop aria-hidden="true" src="assets/videos/beyond-the-field-preview.mp4"></video>
             <button class="preview-toggle" type="button" aria-controls="motion-preview" hidden>Play preview</button>
           </div>
           <figcaption>
@@ -106,7 +106,7 @@
           </div>
         </div>
         <div>
-          <a class="bhaskar-preview-slide" data-gif="assets/images/bhaskar-tiger.gif" href="https://www.bhaskarenglish.in/originals/news/vandalur-zoo-tiger-escape-memes-vs-police-search-operation-ai-videos-139935243.html" target="_blank" rel="noopener">
+          <a class="bhaskar-preview-slide" data-animated-image="assets/images/bhaskar-tiger-animated.webp" href="https://www.bhaskarenglish.in/originals/news/vandalur-zoo-tiger-escape-memes-vs-police-search-operation-ai-videos-139935243.html" target="_blank" rel="noopener">
             <img src="assets/images/bhaskar-tiger.webp" alt="AI-generated tiger in the Bhaskar English newsroom" loading="lazy" width="480" height="360">
             <span>Vandalur Tiger Explainer · AI video by Subhash Dubey</span>
           </a>
@@ -198,7 +198,7 @@
                 <h3 id="bhaskar-work-title">Published work at Bhaskar English</h3>
                 <article id="sports-branding" class="sports-branding" aria-labelledby="sports-branding-title">
                   <div class="sports-player">
-                    <video class="sports-reel" controls muted playsinline preload="metadata" aria-label="Beyond the Field full sports branding reel">
+                    <video class="sports-reel" controls muted playsinline preload="none" aria-label="Beyond the Field full sports branding reel">
                       <source src="assets/videos/beyond-the-field.mp4" type="video/mp4">
                     </video>
                     <span class="sports-loading" role="status" hidden></span>
@@ -596,7 +596,7 @@
 
   <script src="config.js?v=20261204a"></script>
   <script src="projects.js?v=20261208b"></script>
-  <script src="main.js?v=20261211d"></script>
+  <script src="main.js?v=20261213a"></script>
   <script>
     {
       const preview = document.querySelector('#bhaskar-preview');
@@ -604,13 +604,14 @@
       const controls = preview.querySelector('.bhaskar-preview-controls');
       const toggle = controls.querySelector('[data-preview-toggle]');
       const sportsVideo = preview.querySelector('video');
-      const tigerSlide = preview.querySelector('[data-gif]');
+      const tigerSlide = preview.querySelector('[data-animated-image]');
       const tigerImage = tigerSlide.querySelector('img');
       const tigerPoster = tigerImage.getAttribute('src');
       const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
       let index = 0;
       let playing = !reducedMotion.matches;
       let timer;
+      let inView = !("IntersectionObserver" in window);
 
       function showSlide(step) {
         slides[index].hidden = true;
@@ -633,13 +634,15 @@
       function updateRotation(playSelectedPreview = playing) {
         clearTimeout(timer);
         toggle.textContent = playing ? 'Pause previews' : 'Play previews';
-        tigerImage.src = playing && slides[index] === tigerSlide ? tigerSlide.dataset.gif : tigerPoster;
-        if (playSelectedPreview && slides[index].contains(sportsVideo) && !document.hidden) {
+        const active = inView && !document.hidden;
+        const tigerSource = active && playing && slides[index] === tigerSlide ? tigerSlide.dataset.animatedImage : tigerPoster;
+        if (tigerImage.getAttribute('src') !== tigerSource) tigerImage.src = tigerSource;
+        if (playSelectedPreview && slides[index].contains(sportsVideo) && active) {
           sportsVideo.play().catch(() => {});
         } else {
           sportsVideo.pause();
         }
-        if (playing) scheduleRotation();
+        if (playing && active) scheduleRotation();
       }
 
       controls.querySelectorAll('[data-preview-step]').forEach(button => {
@@ -659,6 +662,14 @@
           updateRotation();
         }
       });
+      if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver(([entry]) => {
+          inView = entry.isIntersecting;
+          updateRotation();
+        });
+        observer.observe(preview);
+      }
+      document.addEventListener('visibilitychange', () => updateRotation());
       controls.hidden = false;
       updateRotation();
     }

@@ -50,8 +50,6 @@
     return `<iframe src="${esc(src)}" title="Video" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
   }
 
-  requestAnimationFrame(() => setTimeout(() => root.classList.add("loaded"), 80));
-
   /* ---------------- Config-driven links ---------------- */
   $$('a[href$="Subhash-Dubey-Resume.pdf"]').forEach(a => { if (cfg.resume) a.href = cfg.resume; });
 
@@ -60,8 +58,9 @@
   if (preview && previewToggle) {
     const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
     let visibleOnScreen = false, manualPlayback = null;
+    let pageReady = document.readyState === "complete";
     const syncPreview = () => {
-      const shouldPlay = manualPlayback ?? (!motionPreference.matches && !navigator.connection?.saveData);
+      const shouldPlay = manualPlayback ?? (pageReady && !motionPreference.matches && !navigator.connection?.saveData);
       if (shouldPlay && visibleOnScreen && !document.hidden) {
         preview.play().catch(() => {});
       } else {
@@ -78,6 +77,7 @@
     preview.addEventListener("play", updateLabel);
     preview.addEventListener("pause", updateLabel);
     preview.addEventListener("error", () => { previewToggle.hidden = true; });
+    window.addEventListener("load", () => { pageReady = true; syncPreview(); }, { once: true });
     document.addEventListener("visibilitychange", syncPreview);
     motionPreference.addEventListener("change", () => { manualPlayback = null; syncPreview(); });
     if ("IntersectionObserver" in window) {
