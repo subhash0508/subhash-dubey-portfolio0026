@@ -144,7 +144,7 @@
       if (play) {
         reel.innerHTML = embedHTML(v, poster, true);
       } else {
-        reel.innerHTML = `${poster ? `<img src="${esc(poster)}" alt="${esc(p.title)}">` : ""}
+        reel.innerHTML = `${poster ? `<img loading="lazy" decoding="async" src="${esc(poster)}" alt="${esc(p.title)}">` : ""}
           <div class="reel-cover">
             <div class="reel-meta"><small>▶ ${esc(p.channel || "")}${p.category ? " · " + esc(p.category) : ""}</small><h3>${esc(p.title)}</h3></div>
             <button class="play-btn" aria-label="Play ${esc(p.title)}">▶</button>
