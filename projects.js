@@ -118,6 +118,17 @@ window.PROJECTS = [
     creativeApproach: "Map animation and cross-border data visuals explaining satellite monitoring, ground sensors and early-warning systems."
   },
   {
+    id: 11,
+    channel: "SDMotion Studio",
+    discipline: "Editorial motion",
+    title: "How Chandrayaan-3 Landed on the Moon",
+    category: "Explainer",
+    role: "2D Motion Graphics · StudyIQ IAS",
+    video: "https://www.youtube.com/watch?v=bkz9NuhLxI4",
+    link: "https://youtu.be/bkz9NuhLxI4?si=N9tn9jzvThoDKGWy",
+    description: "A 2D motion graphics explainer for StudyIQ IAS on how Chandrayaan-3 landed on the Moon."
+  },
+  {
     id: 8,
     channel: "Storyverse SD",
     discipline: "Editorial motion",
