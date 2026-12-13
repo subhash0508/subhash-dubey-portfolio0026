@@ -21,7 +21,6 @@ window.PROJECTS = [
     id: 1,
     channel: "SDMotion Studio",
     discipline: "Motion & VFX",
-    featured: true,
     title: "Marvel Inspired Cinematic Intro",
     category: "Motion & VFX",
     year: "2026",
@@ -119,6 +118,7 @@ window.PROJECTS = [
   },
   {
     id: 11,
+    featured: true,
     channel: "SDMotion Studio",
     discipline: "Editorial motion",
     title: "How Chandrayaan-3 Landed on the Moon",
