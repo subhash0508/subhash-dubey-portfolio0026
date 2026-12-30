@@ -71,6 +71,7 @@ a{color:inherit}button{font:inherit;color:inherit;cursor:pointer;border:0;backgr
 }
 @media(max-width:860px){.lab-nav{left:14px;right:14px;max-width:none}}
 @media(max-width:860px) and (max-height:760px){.flowlist{gap:3px;font-size:15px}.step h3{font-size:25px}.step{gap:8px}.step p{font-size:16px}.step .btn{min-height:44px}.lab-nav button{min-height:40px}.steps{bottom:130px}.play-all{bottom:78px;min-height:42px}}
+@media(max-width:860px) and (max-height:700px){.steps{top:50%}}
 @media(max-width:860px) and (max-height:600px){.step .btn{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition-duration:.01ms!important}}
 
