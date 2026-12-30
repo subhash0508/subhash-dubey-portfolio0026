@@ -25,12 +25,13 @@
    "award":"Prashasti Award, Bhaskar English, 2026"}
   </script>
 <meta name="theme-color" content="#05070f">
-<link rel="stylesheet" href="style.css?v=20261230a">
+<link rel="stylesheet" href="style.css?v=20261230b">
 </head>
 <body>
+<canvas id="light" aria-hidden="true"></canvas>
 <header class="bar">
   <a href="#home" class="logo">Subhash Dubey</a>
-  <nav aria-label="Primary"><a href="#lab">AI Lab</a><a href="#showreel">Showreel</a><a href="#bhaskar">Newsroom</a><a href="#experience">Experience</a><a href="#toolkit">Toolkit</a><a href="#contact">Contact</a><a href="assets/Subhash-Dubey-Resume-2026.pdf">Résumé</a></nav>
+  <nav aria-label="Primary"><a href="#lab">AI Lab</a><a href="#showreel">Showreel</a><a href="#template">Template</a><a href="#bhaskar">Newsroom</a><a href="#experience">Experience</a><a href="#toolkit">Toolkit</a><a href="#contact">Contact</a><a href="assets/Subhash-Dubey-Resume-2026.pdf">Résumé</a></nav>
 </header>
 <main>
 <section id="home">
@@ -62,13 +63,41 @@
   </div>
 </section>
 
-<section id="showreel">
+<section id="showreel" data-light=".6 0">
   <div class="wrap top"><h2>Showreel</h2><div class="tabs" role="group" aria-label="Filter showreel"></div></div>
   <div class="ring" tabindex="0" role="group" aria-label="Showreel gallery, use left and right arrow keys"></div>
   <div class="wrap info"><div aria-live="polite"><h3></h3><p></p><p class="with"></p></div><div class="ctl"><button aria-label="Previous video" data-d="-1"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><button class="btn play">Play</button><button aria-label="Next video" data-d="1"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button></div></div>
 </section>
 
-<section id="bhaskar"><div class="wrap">
+<section id="template" data-light=".8 .3"><div class="wrap">
+  <div class="top"><h2>Edit one of my templates</h2><p>I build MOGRTs so a newsroom can change them in seconds. This one runs in your browser. Type your own name, drag the curve, or pull the layers apart.</p></div>
+  <div class="desk">
+    <div class="stage" role="img" aria-label="Live preview of the lower third over a moon landing shot">
+      <div class="world">
+        <div data-l="shot"><img src="tex/sb3.webp" alt="" draggable="false"></div>
+        <div data-l="bar"></div>
+        <div data-l="name"><span>Your name</span></div>
+        <div data-l="role"><span>Reporter, live from the Moon</span></div>
+        <div data-l="tag"></div>
+      </div>
+    </div>
+    <div class="props">
+      <label>Name<input data-t="name" id="t-name" value="Your name" maxlength="22" autocomplete="off"></label>
+      <label>Role<input data-t="role" id="t-role" value="Reporter, live from the Moon" maxlength="34" autocomplete="off"></label>
+      <div class="tone" role="group" aria-label="Bar colour"><button data-v="#1238ff" data-on="#fff" style="background:#1238ff" aria-label="Electric blue" aria-pressed="true"></button><button data-v="#8fb2ff" data-on="#02040b" style="background:#8fb2ff" aria-label="Sky" aria-pressed="false"></button><button data-v="#0b1c66" data-on="#fff" style="background:#0b1c66" aria-label="Navy" aria-pressed="false"></button><button data-v="#ffffff" data-on="#02040b" style="background:#ffffff" aria-label="White" aria-pressed="false"></button></div>
+      <div class="curve"><svg viewBox="0 0 200 190" role="img" aria-label="Easing curve, drag the two round handles"></svg><div class="pre" role="group" aria-label="Easing"><button>Smooth</button><button>Snappy</button><button>Overshoot</button><button>Linear</button></div></div>
+      <label>Speed of each move<input type="range" data-c="len" id="t-len" min=".25" max="1.8" step=".05" value=".9"></label>
+      <label>Space between layers<input type="range" data-c="depth" id="t-depth" min="0" max="100" value="0"></label>
+    </div>
+    <div class="time">
+      <div class="transport"><button class="pp" aria-label="Play"><i></i></button><div class="view" role="group" aria-label="View"><button data-v="flat" aria-pressed="true">On air</button><button data-v="open" aria-pressed="false">3D layers</button></div></div>
+      <div class="rows"><div class="row" data-k="tag"><button>Marker</button><div><i></i><u></u><u></u></div></div><div class="row" data-k="role"><button>Role text</button><div><i></i><u></u><u></u></div></div><div class="row" data-k="name"><button>Name text</button><div><i></i><u></u><u></u></div></div><div class="row" data-k="bar"><button>Colour bar</button><div><i></i><u></u><u></u></div></div><div class="row" data-k="shot"><button>Moon shot</button><div><i></i></div></div>
+        <div class="over"><b class="head"></b><input class="scrub" type="range" min="0" max="5" step=".01" value="1.6" aria-label="Time"></div></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="bhaskar" data-light="1 -.25"><div class="wrap">
   <h2>On air at Dainik Bhaskar English</h2>
   <div class="btf">
     <video controls playsinline preload="none" poster="assets/images/beyond-the-field-poster.webp" src="assets/videos/beyond-the-field.mp4" aria-label="Beyond the Field graphics package reel"></video>
@@ -87,7 +116,7 @@
   </ul>
 </div></section>
 
-<section id="experience"><div class="wrap">
+<section id="experience" data-light=".55 .35"><div class="wrap">
   <h2>Six years of news, explainers and brand films</h2>
   <div class="about"><p>I’m a Bhopal-based senior motion graphics designer with 6+ years across broadcast, education and digital video. I also edit explainers and short-form stories.</p><a class="btn" href="assets/Subhash-Dubey-Resume-2026.pdf">Download résumé</a></div>
   <ol class="jobs">
@@ -101,7 +130,7 @@
   <div class="facts"><div><h3>Education</h3><p><b>M.Com, 2018</b><br>Awadhesh Pratap Singh University, Rewa</p><p><b>B.Com (CA), 2015</b><br>Govt. Thakur Ranmat Singh College, Rewa</p></div><div><h3>Languages</h3><p>Hindi and English, both professional</p></div></div>
 </div></section>
 
-<section id="recognition"><div class="wrap">
+<section id="recognition" data-light=".75 -.3"><div class="wrap">
   <h2>Work that gets noticed</h2>
   <div class="awards">
     <a href="assets/awards/prashasti-certificate.webp"><img src="assets/awards/prashasti-certificate.webp" alt="Prashasti certificate of appreciation, Bhaskar English, June 2026" loading="lazy"><h3>Prashasti Recognition</h3><p>June 2026. For efforts and contribution towards achieving editorial goals at Bhaskar English.</p></a>
@@ -110,14 +139,14 @@
   </div>
 </div></section>
 
-<section id="toolkit"><div class="wrap">
+<section id="toolkit" data-light=".5 .35"><div class="wrap">
   <h2>What I make, and what I make it with</h2>
   <dl class="caps"><div><dt>Motion graphics</dt><dd>2D and 3D animation, title sequences, kinetic typography, logo reveals and transitions.</dd></div><div><dt>Broadcast and editorial</dt><dd>On-screen graphics packages, lower thirds, animated maps, explainers and data graphics.</dd></div><div><dt>Video editing</dt><dd>Story cuts, pacing, colour, sound sync and finishing for news, YouTube and social video.</dd></div><div><dt>Templates and automation</dt><dd>Reusable MOGRTs, After Effects scripts and AI-assisted visuals for recurring formats.</dd></div></dl>
   <h3>Software</h3><ul class="tools"><li><img src="assets/icons/after-effects.webp" alt="" loading="lazy"><b>After Effects</b><span>Motion, compositing</span></li><li><img src="assets/icons/premiere-pro.webp" alt="" loading="lazy"><b>Premiere Pro</b><span>Editing, post</span></li><li><img src="assets/icons/photoshop.webp" alt="" loading="lazy"><b>Photoshop</b><span>Graphics</span></li><li><img src="assets/icons/geolayers3.webp" alt="" loading="lazy"><b>GeoLayers 3</b><span>Map animation</span></li><li><img src="assets/icons/illustrator.webp" alt="" loading="lazy"><b>Illustrator</b><span>Vector design</span></li><li><img src="assets/icons/blender.webp" alt="" loading="lazy"><b>Blender</b><span>3D animation</span></li><li><img src="assets/icons/indesign.webp" alt="" loading="lazy"><b>InDesign</b><span>Layout</span></li></ul>
   <h3>AI toolkit</h3><ul class="tools"><li><img src="tex/icon_claude.webp" alt="" loading="lazy"><b>Claude AI</b><span>Scripts, ideation</span></li><li><img src="assets/icons/chatgpt.webp" alt="" loading="lazy"><b>ChatGPT</b><span>Ideation</span></li><li><img src="assets/icons/gemini.webp" alt="" loading="lazy"><b>Google Gemini</b><span>Research</span></li><li><img src="assets/icons/midjourney.webp" alt="" loading="lazy"><b>Midjourney</b><span>Images</span></li><li><img src="assets/icons/google-flow.webp" alt="" loading="lazy"><b>Google Flow</b><span>AI video</span></li><li><img src="assets/icons/runway.webp" alt="" loading="lazy"><b>Runway</b><span>AI video</span></li><li><img src="assets/icons/kling.webp" alt="" loading="lazy"><b>Kling AI</b><span>AI video</span></li><li><img src="assets/icons/seedance-2-5.webp" alt="" loading="lazy"><b>Seedance 2.5</b><span>AI video</span></li><li><img src="assets/icons/sora.webp" alt="" loading="lazy"><b>Sora</b><span>AI video</span></li><li><img src="assets/icons/firefly.webp" alt="" loading="lazy"><b>Adobe Firefly</b><span>Generative AI</span></li><li><img src="assets/icons/magnific.webp" alt="" loading="lazy"><b>Magnific</b><span>AI images</span></li><li><img src="assets/icons/freepik.webp" alt="" loading="lazy"><b>Freepik AI</b><span>Creative AI</span></li><li><img src="assets/icons/perplexity.webp" alt="" loading="lazy"><b>Perplexity</b><span>AI research</span></li></ul>
 </div></section>
 
-<section id="contact"><div class="wrap">
+<section id="contact" data-light="1.25 .28"><div class="wrap">
   <h2>Have a story that needs to move?</h2>
   <p class="open">I’m open to senior motion graphics roles and projects in broadcast, editorial and digital video.</p>
   <p><a href="mailto:subhashdubeyofficial@gmail.com">subhashdubeyofficial@gmail.com</a></p><p><a href="tel:+918962283817">+91 89622 83817</a></p>
@@ -126,8 +155,9 @@
   <div class="links"><a href="https://www.behance.net/subhashdubey">Behance</a><a href="https://www.linkedin.com/in/subhash-dubey-4158206a/">LinkedIn</a><a href="https://www.instagram.com/vsproduction01">Instagram</a><a href="#home">Back to top</a></div>
 </div></section>
 </main>
-<script src="projects.js?v=20261230a"></script>
-<script src="reel.js?v=20261230a"></script>
-<script src="scene.js?v=20261230a"></script>
+<script src="projects.js?v=20261230b"></script>
+<script src="template.js?v=20261230b"></script>
+<script src="reel.js?v=20261230b"></script>
+<script src="scene.js?v=20261230b"></script>
 </body>
 </html>

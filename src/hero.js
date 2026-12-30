@@ -1,15 +1,10 @@
 import * as THREE from 'three';
 import gsap from 'gsap';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { LIGHT } from './light.js';
 import { stage, sun, whileVisible, model, texture, material, damp, clamp, reduce } from './kit.js';
 
 const V = (x, y, z = 0) => new THREE.Vector3(x, y, z);
-function backdrop() {
-  const c = document.createElement('canvas'); c.width = 1024; c.height = 640; const g = c.getContext('2d');
-  g.fillStyle = '#03050c'; g.fillRect(0, 0, 1024, 640);
-  const r = g.createRadialGradient(512, 300, 20, 512, 320, 600); r.addColorStop(0, '#2f63ff'); r.addColorStop(.26, '#1238e6'); r.addColorStop(.58, '#081a6b'); r.addColorStop(1, '#02040b'); g.fillStyle = r; g.fillRect(0, 0, 1024, 640);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
-}
 function glow() {
   const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), r = g.createRadialGradient(128, 128, 0, 128, 128, 128);
   r.addColorStop(0, 'rgba(150,185,255,.8)'); r.addColorStop(.35, 'rgba(40,95,255,.4)'); r.addColorStop(1, 'rgba(20,60,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 256, 256);
@@ -17,7 +12,9 @@ function glow() {
 }
 export async function hero(el, glb, maps) {
   const canvas = el.querySelector('canvas'), { r, scene, cam } = stage(canvas, 26); r.localClippingEnabled = true;
-  scene.environmentIntensity = 1; const bg = texture(maps.bg), bi = 16 / 9; scene.background = bg;
+  scene.environmentIntensity = 1; 
+  const U = { r: { value: new THREE.Vector2(16, 9) }, m: { value: new THREE.Vector2() }, o: { value: new THREE.Vector2(0, .06) }, t: { value: 0 }, k: { value: 0 } };
+  const sheet = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: U, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 q;void main(){q=uv;gl_Position=vec4(position.xy,1.,1.);}', fragmentShader: LIGHT })); sheet.frustumCulled = false; sheet.renderOrder = -10; scene.add(sheet); scene.background = new THREE.Color('#000');
   sun(scene, V(-7, 15, 13), V(0, 1, 0), 12, 2.2);
   [['#5f8bff', 9, 5, 6, 150], ['#ffffff', -9, 6, 8, 130], ['#1f4dff', 0, 7, -3, 120]].forEach(([c, x, y, z, p]) => { const l = new THREE.PointLight(c, p, 40); l.position.set(x, y, z); scene.add(l); });
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(90, 40), new THREE.ShadowMaterial({ color: '#000000', opacity: .55, depthWrite: false })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
@@ -50,7 +47,7 @@ export async function hero(el, glb, maps) {
 
   let tall = false, seat = [], px = 0, py = 0, mx = 0, my = 0; const st = { rise: 0, fly: 0, ring: 0 };
   function resize() {
-    const w = el.clientWidth, h = el.clientHeight, a = w / h; tall = a < .95; if (a > bi) { bg.repeat.set(1, bi / a); bg.offset.set(0, (1 - bi / a) / 2); } else { bg.repeat.set(a / bi, 1); bg.offset.set((1 - a / bi) / 2, 0); } r.setSize(w, h, false); cam.aspect = a; cam.updateProjectionMatrix();
+    const w = el.clientWidth, h = el.clientHeight, a = w / h; tall = a < .95; U.r.value.set(w, h); r.setSize(w, h, false); cam.aspect = a; cam.updateProjectionMatrix();
     /* the layout is measured, not guessed: the name sits on the intro text, the portrait fills what is left above it, chin always clear of the letters */
     const H = tall ? Math.max(15.5, 7.6 / a) : Math.max(10.4, 15.6 / a), W = H * a, d = H / 2 / Math.tan(cam.fov * Math.PI / 360);
     const bar = document.querySelector('.bar').offsetHeight, foot = el.querySelector('.intro').offsetTop, Z = 2.2;
@@ -75,7 +72,7 @@ export async function hero(el, glb, maps) {
   el.classList.add('live'); const v = V(0, 0);
   whileVisible(el, (dt, t) => {
     if (reduce) t = .8; px = damp(px, reduce ? 0 : mx, 3, dt); py = damp(py, reduce ? 0 : my, 3, dt);
-    const c = cam.userData, s = clamp(scrollY / innerHeight);
+    const c = cam.userData, s = clamp(scrollY / innerHeight), sm = Math.min(U.r.value.x, U.r.value.y); U.t.value = t + 20; U.k.value = 1.3 * st.ring; U.m.value.set(px * U.r.value.x / sm, -py * U.r.value.y / sm);
     me.position.y = S / 2 - 1.15 - (1 - st.rise) * 8.6; halo.scale.setScalar(st.ring * (1 + .03 * Math.sin(t * 1.5)) + .001); [ring, lit].forEach((o, i) => { o.scale.setScalar(Math.max(.001, st.ring)); o.rotation.y = (1 - st.ring) * 3 + px * .5 + (i ? .03 : 0); });
     cubes.forEach((o, i) => { const [x, y, z, k] = seat[i], f = st.fly; o.position.set(x * f + px * (i ? -.8 : -.5), 4.5 + (y - 4.5) * f + .12 * Math.sin(t * .9 + i * 2) + s * (3 + i), z); o.scale.setScalar(Math.max(.001, k * clamp(f * 1.3))); o.rotation.set(.16 * Math.sin(t * .5 + i) + .12, (i ? -.45 : .45) + .22 * Math.sin(t * .4 + i * 2) + o.userData.spin + (1 - f) * 5, (i % 2 ? .1 : -.1)); o.userData.i.userData.tick?.(t); });
     cam.position.set(px * 3.6, c.y + 1.2 - py * 1.6 + s * 2.5, c.d - s * 3); cam.lookAt(0, c.y - s * 1.5, 0); cam.updateMatrixWorld();
