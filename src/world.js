@@ -8,7 +8,7 @@ import { jarvis } from './orb.js';
 
 const V = THREE.Vector3, HUB = [0, 2.4];
 /* name, x, z, the stop inside the lab this tool belongs to */
-const TOOLS = [['chatgpt', 'ChatGPT', -8.4, -2.6, 2], ['claude', 'Claude', -7.9, 2.2, 3], ['flow', 'Google Flow', -4.9, 6, 4], ['blender', 'Blender', 4.9, 6, 5], ['ae', 'After Effects', 7.9, 2.2, 6], ['pr', 'Premiere Pro', 8.4, -2.6, 8]];
+const TOOLS = [['chatgpt', 'ChatGPT', -8.4, -2.6, 2], ['claude', 'Claude', -7.9, 2.2, 3], ['flow', 'Google Flow', -4.9, 6, 4], ['blender', 'Blender', 4.9, 6, 6], ['ae', 'After Effects', 7.9, 2.2, 7], ['pr', 'Premiere Pro', 8.4, -2.6, 9]];
 const FLAT = { glow: '#c9a6ff', glowW: '#fbf5ff', glowV: '#8b4dff', sign: '#eadcff', cross: '#7d4bd6', scr: '#b995ff', scr2: '#7a3dff', scr3: '#f1e6ff' };
 const PAINT = { car1: ['#8f58ff', .3], car2: ['#efe6ff', .35], trim: ['#17111f', .5], tyre: ['#120d1a', .8], glassy: ['#150e24', .1], metal: ['#a79bc4', .3], crate: ['#b08cff', .5], crate2: ['#ffffff', .5], orange: ['#ff7a1a', .3], bwhite: ['#ffffff', .35], bblue: ['#235f9e', .3] };
 const POSTS = [[-3.2, -.9], [3.2, -.9], [-6, 3.9], [6, 3.9], [-10, -1.2], [10, -1.2], [-2.2, 6], [2.2, 6]];

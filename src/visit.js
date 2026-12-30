@@ -25,7 +25,9 @@ export function visit({ el, images, outside, studio }) {
   play.addEventListener('click', () => { setAuto(!auto); if (auto && (at === n - 1 || at < 1)) go(1); });
   document.querySelectorAll('[data-play]').forEach(b => b.addEventListener('click', () => { setAuto(true); if (mode === 'in') go(1); else enter(1); }));
   $$('[data-at]').forEach(b => b.addEventListener('click', () => R?.jump(+b.dataset.at)));
-  setInterval(() => { if (R && mode === 'in' && at === 6) { const k = Math.min(2, Math.floor(R.at / 12)); $$('[data-at]').forEach((b, i) => b.setAttribute('aria-pressed', String(i === k))); } }, 300);
+  const sound = $('[data-sound]'), film = steps.indexOf(sound.closest('.step')), from = +sound.dataset.sound;
+  sound.addEventListener('click', () => { if (!R) return; const on = !R.loud; if (on && R.at < from) R.jump(from); setAuto(false); R.sound(on); });
+  setInterval(() => { if (!R || mode !== 'in') return R?.loud && R.sound(false); const b = [...steps[at].querySelectorAll('[data-at]')], k = b.findLastIndex(q => R.at >= +q.dataset.at); b.forEach((q, i) => q.setAttribute('aria-pressed', String(i === k))); if (at === film) { sound.setAttribute('aria-pressed', String(R.loud)); sound.textContent = R.loud ? 'Turn sound off' : 'Play with sound'; } }, 300);
 
   /* the talk with Jarvis at the last stop, in step with the screens */
   const TALK = [[0, '“Jarvis, make a motion graphic in After Effects.”', ''], [2.2, '', '“On it. Watch the After Effects screen.”'], [14.6, '“Good. Now edit my showreel in Premiere Pro.”', ''], [16.6, '', '“Claude has the mouse. Watch it edit.”'], [36.6, '', '“Your showreel is ready.”']], [meB, jarB] = $$('.talk p'); let line = -1;

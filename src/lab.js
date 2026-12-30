@@ -4,6 +4,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { B, damp, clamp, smooth, reduce } from './kit.js';
 import { jarvis } from './orb.js';
 import { makeScreens } from './screens.js';
+import { FILM } from './film.js';
 
 const V = THREE.Vector3;
 /* The room is lit and rendered in Blender, then stored in textures. The browser only has to draw it. */
@@ -11,7 +12,7 @@ const BAKED = ['shell', 'desk', 'props', 'chair', 'plant', 'man_body', 'man_clot
 const STOPS = [
   { p: B(1.75, -2.9, 1.8), t: B(-.12, 1.3, 1.16), w: 4.5, h: 2.7, auto: 1 },
   { p: B(1.12, .74, 1.5), t: B(.47, 1.66, .84), w: 1.02, h: .66 },
-  { s: 'chatgpt' }, { s: 'claude' }, { s: 'flow' }, { s: 'blender' }, { s: 'ae' }, { s: 'chatgpt', chain: [['chatgpt', 0], ['claude', 5.4], ['ae', 13]], end: 29, mode: 'panel' }, { s: 'pr' },
+  { s: 'chatgpt' }, { s: 'claude' }, { s: 'flow' }, { s: 'flow', chain: [['claude', 0], ['flow', FILM.script]], end: FILM.end, mode: 'film' }, { s: 'blender' }, { s: 'ae' }, { s: 'chatgpt', chain: [['chatgpt', 0], ['claude', 5.4], ['ae', 13]], end: 29, mode: 'panel' }, { s: 'pr' },
   { p: B(.12, -1.5, 1.72), t: B(0, 2, 1.32), w: 3.15, h: 1.55, auto: 1, end: 40, chain: [['', 0], ['ae', 4.4], ['', 14.6], ['claude', 18.6], ['pr', 22.6], ['', 36.6]] }];
 /* the last stop runs on one clock: every screen starts its own work at these seconds */
 const START = { chatgpt: 18, claude: 18.6, flow: 0, ae: 4.4, pr: 22.6 };
@@ -76,12 +77,12 @@ export async function lab({ r, box, small }, glb, img, { onEnd }) {
   const paint = (k, t) => { S[k].paint(t); S[k].tex.needsUpdate = true; };
   const keys = Object.keys(S), length = i => { const s = STOPS[i]; return s.end || (s.s ? S[s.s].len : HOLD[i] || 12.5); };
   let last = 0, rr = 0;
-  const go = (i, cut) => { if (i === act && !first && !cut) return; dirty = 1; from = cut ? -1 : act; act = i; T = 0; done = false; last = 0; relay = -1; keys.forEach(k => { S[k].mode = act === n && k !== 'blender' ? 'auto' : STOPS[act].mode && STOPS[act].chain.some(c => c[0] === k) ? STOPS[act].mode : 'main'; }); if (cut) { first = true; shown = ''; } else { sp.copy(cp); sl.copy(cl); f = 0; span = clamp(sp.distanceTo(P[i]) * .45 + .7, .9, 1.9); } };
+  const go = (i, cut) => { if (i === act && !first && !cut) return; dirty = 1; from = cut ? -1 : act; act = i; T = 0; done = false; last = 0; S.flow.stop(); if (S.flow.loud) S.flow.sound(S.flow.loud = false); relay = -1; keys.forEach(k => { S[k].mode = act === n && k !== 'blender' ? 'auto' : STOPS[act].mode && STOPS[act].chain.some(c => c[0] === k) ? STOPS[act].mode : 'main'; }); if (cut) { first = true; shown = ''; } else { sp.copy(cp); sl.copy(cl); f = 0; span = clamp(sp.distanceTo(P[i]) * .45 + .7, .9, 1.9); } };
   const frame = (dt, t) => {
     const len = length(act); T += dt; if (reduce) T = len - .6; if (T > len && !done) { done = true; onEnd(act); } const loop = len + 2.2; if (T > loop) { T = 0; done = false; }
     const s = STOPS[act], tt = Math.min(T, len - .02);
     if (t - last > (small ? .05 : .033)) { last = t;
-      if (cur(act)) { const k = cur(act), u = s.chain ? tt - link(s)[1] : tt; paint(k, u); const f = S[k].focus(u, S[k].mode); focus.x = damp(focus.x, f[0], 2.2, .035); focus.y = damp(focus.y, f[1], 2.2, .035); }
+      if (cur(act)) { const k = cur(act); let u = s.chain ? tt - link(s)[1] : tt; if (S[k].mode === 'film') { const q = S[k].sync?.(u); if (q != null) { T += q - u; u = q; } } paint(k, u); const f = S[k].focus(u, S[k].mode); focus.x = damp(focus.x, f[0], 2.2, .035); focus.y = damp(focus.y, f[1], 2.2, .035); }
       else for (let z = act === n && !small ? 2 : 1; z--;) { rr = (rr + 1) % keys.length; const k = keys[rr]; paint(k, act === 1 ? S[k].len - .4 : act === 0 ? (t * .8 + rr * 2) % (S[k].mode === 'auto' ? 12 : S[k].len) : S[k].mode === 'auto' ? Math.max(0, tt - START[k]) : Math.min(tt * 1.4, S[k].len - .1)); } }
     keys.forEach(k => { const m = get('scr_' + k).material, on = !cur(act) || k === cur(act) ? 1 : .025; m.userData.v = damp(m.userData.v ?? 1, on, 6, dt); m.color.setRGB(.9, .92, 1).multiplyScalar(m.userData.v); });
     const face = cur(act) || (act === 1 ? 'orb' : ''); if (face && face !== shown) { if (shown && (shown === 'orb' || face !== 'orb')) handOff(shown, face); shown = face; } else if (!face) shown = '';
@@ -100,5 +101,5 @@ export async function lab({ r, box, small }, glb, img, { onEnd }) {
   /* every screen is a door: point at it, click it, go there */
   const ray = new THREE.Raycaster(), at = new THREE.Vector2(), doors = [...keys.map(k => get('scr_' + k)), orb];
   const hit = (x, y) => { at.set(x, y); ray.setFromCamera(at, cam); const o = ray.intersectObjects(doors, false)[0]?.object, i = !o ? -1 : o === orb ? 1 : STOPS.findIndex(q => q.s === o.name.slice(4)); return i === act ? -1 : i; };
-  return { frame, resize, go, hit, scene, cam, move(x, y) { mx = x; my = y; }, jump(x) { T = x; done = false; }, get at() { return T; }, get act() { return act; } };
+  return { frame, resize, go, hit, scene, cam, move(x, y) { mx = x; my = y; }, jump(x) { T = x; done = false; last = 0; shown = cur(act); }, sound(on) { S.flow.loud = on; S.flow.sound(on); }, get loud() { return !!S.flow.loud; }, get at() { return T; }, get act() { return act; } };
 }

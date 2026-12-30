@@ -114,3 +114,6 @@ input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:30px
 .wait{position:absolute;z-index:5;left:50%;bottom:14%;translate:-50%;font-weight:650;font-size:20px;white-space:nowrap;text-shadow:0 0 14px #000;pointer-events:none}
 @media(max-width:860px){#lab[data-mode=out] .lab-view::after{background:linear-gradient(transparent 52%,#07050de6 68%,#07050d 80%)}.outside{left:18px;right:18px;width:auto;top:auto;bottom:22px;gap:10px;justify-content:flex-end}.outside h2{font-size:52px}.outside p{font-size:17px;line-height:1.36}.outside .btn{padding-inline:20px;font-size:17px}.outside>div{flex-wrap:nowrap}#lab .btn.mesh{padding-inline:14px 18px}.leave{top:14px;right:14px;min-height:44px;font-size:16px}}
 @media(max-width:860px) and (max-height:700px){.outside h2{font-size:42px}.outside{gap:8px;bottom:14px}.outside p{font-size:16px}.outside .btn{min-height:46px}}
+@media(max-width:860px){.film .more{display:none}}
+@media(max-width:860px) and (max-height:700px){.film p{display:none}.step.film{justify-content:flex-end}}
+@media(prefers-reduced-motion:reduce){[data-sound]{display:none}}

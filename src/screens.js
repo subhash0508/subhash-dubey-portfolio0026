@@ -1,5 +1,6 @@
 /* Live app screens for the studio. Every screen is a small timeline: draw(t) paints the state at t seconds. */
 import { clamp, smooth } from './kit.js';
+import { film } from './film.js';
 const W = 960, H = 540, SANS = '"Anek Latin", system-ui, sans-serif', MONO = 'ui-monospace, Menlo, Consolas, monospace';
 const seg = (t, a, b) => clamp((t - a) / (b - a)), ease = (t, a, b) => smooth(seg(t, a, b)), mix = (a, b, f) => a + (b - a) * f;
 
@@ -38,6 +39,8 @@ export function makeScreens(img, scale = 1.5) {
   const len = L => L.reduce((a, l) => a + l.length, 0);
   /* cursor path: [time, x, y, click?] */
   const hand = (k, t, P, who) => { if ((who && t <= 0) || t < P[0][0] - .4 || t > P[P.length - 1][0] + 1.2) return; let i = 0; while (i < P.length - 1 && t > P[i + 1][0]) i++; const a = P[i], b = P[Math.min(i + 1, P.length - 1)], f = b === a ? 1 : ease(t, Math.max(a[0] + .25, b[0] - .9), b[0]); const x = mix(a[1], b[1], f), y = mix(a[2], b[2], f); if (who) { const w = k.width(who, 15.5, 700) + 18; k.box(Math.min(x + 15, W - w - 4), y + 20, w, 25, '#fff', 8); k.text(who, Math.min(x + 15, W - w - 4) + 9, y + 38, 15.5, '#3a0fb0', 700); } k.cursor(x, y, P.reduce((p, q) => q[3] && t > q[0] && t < q[0] + .45 ? (t - q[0]) / .45 : p, 0)); };
+
+  const F = film(img, hand, SANS);
 
   /* ---------- The last stop: Jarvis takes two commands, Claude takes the mouse ---------- */
   const tick = (k, x, y, f) => { k.g.beginPath(); k.g.arc(x, y, 11, 0, 7); k.g.fillStyle = f >= 1 ? '#723dff' : '#403a52'; k.g.fill(); if (f >= 1) { k.g.strokeStyle = '#fff'; k.g.lineWidth = 2.6; k.g.beginPath(); k.g.moveTo(x - 5, y); k.g.lineTo(x - 1.2, y + 4); k.g.lineTo(x + 5.5, y - 4.5); k.g.stroke(); } else if (f > 0) { k.g.strokeStyle = '#ac8fff'; k.g.lineWidth = 3; k.g.beginPath(); k.g.arc(x, y, 11, -1.57, -1.57 + 6.283 * f); k.g.stroke(); } };
@@ -129,6 +132,7 @@ export function makeScreens(img, scale = 1.5) {
       const done = k.code(PANEL, 48, 196, 17, Math.max(0, (t - .6) * 82), 1.38, t); hand(k, t, [[5.4, 560, 360], [6.6, 775, 488, 1]]); if (done && t > 5.2) { const f = ease(t, 5.2, 5.6); k.g.globalAlpha = f; k.box(640, 464, 270, 42, '#5f1fff', 12); k.text('Installed in After Effects', 775, 491, 17, '#fff', 650, SANS, 'center'); k.g.globalAlpha = 1; } return;
     }
     if (mode === 'auto') return claudeLive(k, t);
+    if (mode === 'film') return F.script(k, t);
     top('Claude'); const n = Math.max(0, (t - 1.2) * 74), total = SHOT.reduce((a, [h, p]) => a + h.length + p.length, 0), sent = ease(t, 12.6, 13.4);
     const ask = 'Turn the storyboard into one detailed video prompt for Google Flow.'; k.box(340, 68, 592, 42, '#34303f', 14); k.text(ask.slice(0, t * 80), 360, 95, 16.5, '#fff');
     const scroll = 0;
@@ -136,10 +140,11 @@ export function makeScreens(img, scale = 1.5) {
     k.box(0, 482, W, 58, '#1c1922'); const on = n >= total; k.box(702, 491, 230, 40, on ? '#5f1fff' : '#393449', 12); k.text(sent > .5 ? 'Sent to Google Flow' : 'Send to Google Flow', 817, 517, 17, on ? '#fff' : '#a19ab7', 650, SANS, 'center'); k.text(on ? 'Prompt ready' : 'Writing the shot prompt', 32, 517, 17, '#b5aeca', 600);
     if (sent > 0 && sent < 1) { k.g.globalAlpha = 1 - sent * .4; k.box(mix(702, 990, sent), mix(491, 230, sent), 220, 44, '#895dff', 22); k.text('Shot 03 prompt', mix(812, 1100, sent), mix(519, 258, sent), 18, '#fff', 700, SANS, 'center'); k.g.globalAlpha = 1; }
     hand(k, t, [[11.6, 620, 420], [12.5, 820, 512, 1]]);
-  }, (t, m) => m === 'auto' ? [.4, .45] : m === 'panel' ? [.36, .6] : t < 1.2 ? [.68, .2] : t < 11.4 ? [.42, .5] : [.72, .82]);
+  }, (t, m) => m === 'auto' ? [.4, .45] : m === 'film' ? (t > 7.4 ? [.7, .7] : [.3, .45]) : m === 'panel' ? [.36, .6] : t < 1.2 ? [.68, .2] : t < 11.4 ? [.42, .5] : [.72, .82]);
 
   /* ---------- Google Flow ---------- */
   screen('flow', 15, (k, t, mode) => {
+    if (mode === 'film') return F.flow(k, t);
     k.box(0, 0, W, H, '#0f0c18'); k.icon('flow', 20, 14, 28); k.text('Flow', 56, 36, 20, '#fff', 700); k.text('Moon explainer', 112, 36, 17, '#a098ba'); k.box(818, 12, 120, 34, '#201a30', 10); k.text('Veo, 16:9', 878, 35, 16, '#e5dbff', 600, SANS, 'center');
     const A = mode === 'auto', gen = A ? t + 3 : t, p = seg(gen, 4.6, 8.4), play = gen > 8.6, big = ease(gen, 8.5, 9.3);
     const cells = [0, 1, 2, 3].map(i => [24 + (i % 2) * 462, 62 + Math.floor(i / 2) * 176, 450, 166]);
@@ -148,7 +153,8 @@ export function makeScreens(img, scale = 1.5) {
     if (big > 0) { k.g.globalAlpha = big; k.text('Other takes of the same shot', 24, 440, 16, '#a098ba', 600);[['i_runway', 'Runway'], ['i_seedance', 'Seedance'], ['i_kling', 'Kling'], ['i_freepik', 'Freepik']].forEach(([i, n], j) => { const x = 24 + j * 172, f = ease(gen, 9.8 + j * .5, 10.5 + j * .5); k.g.globalAlpha = big * f; k.box(x, 454, 162, 66, '#1a152a', 12); k.moon(gen * 4 + j * 6, x + 6, 460, 76, 54, 8); k.icon(i, x + 90, 463, 24); k.text(n, x + 90, 510, 15.5, '#fff', 600); }); k.g.globalAlpha = big; k.box(728, 454, 208, 66, gen > 12.6 ? '#5f1fff' : '#292042', 12); k.text(gen > 12.6 ? 'Added to the edit' : 'Add to the edit', 832, 493, 17, '#fff', 650, SANS, 'center'); k.g.globalAlpha = 1; }
     if (big < 1) { k.g.globalAlpha = 1 - big; k.box(24, 424, 912, 98, '#201a32', 18, '#3e335f'); const full = SHOT.slice(0, 3).map(s => s.join(': ')).join(' '), f = ease(gen, .4, 1.1); if (gen < 1.3) { k.g.globalAlpha = 1; k.box(mix(-240, 44, f), mix(300, 446, f), 220, 44, '#895dff', 22); k.text('Shot 03 prompt', mix(-130, 154, f), mix(328, 474, f), 18, '#fff', 700, SANS, 'center'); } else { k.clip(24, 424, 750, 98, 0, () => { const r = k.para(full, 46, 452, 706, 16.5, '#efeaff', (gen - 1.3) * 150, 1.36); }); } k.box(790, 450, 126, 46, gen > 4.4 ? '#3e335f' : '#5f1fff', 14); k.text(gen > 4.4 ? 'Generating' : 'Generate', 853, 479, 17, '#fff', 650, SANS, 'center'); k.g.globalAlpha = 1; }
     if (!A) hand(k, t, [[3.2, 640, 330], [4.2, 855, 474, 1], [5.4, 700, 300]]); if (!A) hand(k, t, [[11.6, 700, 400], [12.5, 836, 490, 1]]);
-  }, t => t < 4.4 ? [.5, .85] : [.5, .45]);
+  }, (t, m) => m === 'film' ? F.focus(t) : t < 4.4 ? [.5, .85] : [.5, .45]);
+  Object.assign(S.flow, { sync: F.sync, sound: F.sound, stop: F.stop });
 
   /* ---------- Blender ---------- */
   const cell = (k, im, n, x, y, w, h, r = 0, z = 1, dx = 0, dy = 0) => { if (!im || !im.width) return; const cw = im.width / (im === img.king ? 2 : 4), ch = cw * 9 / 16, c = im === img.king ? 2 : 4; k.clip(x, y, w, h, r, () => { const s = Math.max(w / cw, h / ch) * z; k.g.drawImage(im, n % c * cw, Math.floor(n / c) * ch, cw, ch, x + (w - cw * s) / 2 + dx, y + (h - ch * s) / 2 + dy, cw * s, ch * s); }); };
