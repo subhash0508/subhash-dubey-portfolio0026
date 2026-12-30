@@ -25,7 +25,7 @@ export function visit({ el, images, outside, studio }) {
   play.addEventListener('click', () => { setAuto(!auto); if (auto && (at === n - 1 || at < 1)) go(1); });
   document.querySelectorAll('[data-play]').forEach(b => b.addEventListener('click', () => { setAuto(true); if (mode === 'in') go(1); else enter(1); }));
   $$('[data-at]').forEach(b => b.addEventListener('click', () => R?.jump(+b.dataset.at)));
-  setInterval(() => { if (R && mode === 'in' && at === 6) { const k = Math.min(2, Math.floor(R.at / 10)); $$('[data-at]').forEach((b, i) => b.setAttribute('aria-pressed', String(i === k))); } }, 300);
+  setInterval(() => { if (R && mode === 'in' && at === 6) { const k = Math.min(2, Math.floor(R.at / 12)); $$('[data-at]').forEach((b, i) => b.setAttribute('aria-pressed', String(i === k))); } }, 300);
 
   /* pointer, touch and keys */
   const xy = e => { const b = canvas.getBoundingClientRect(); return [(e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2]; }; let down = null;

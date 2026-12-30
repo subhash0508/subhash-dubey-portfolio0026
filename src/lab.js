@@ -11,7 +11,7 @@ const BAKED = ['shell', 'desk', 'props', 'chair', 'plant', 'man_body', 'man_clot
 const STOPS = [
   { p: B(1.75, -2.9, 1.8), t: B(-.12, 1.3, 1.16), w: 4.5, h: 2.7, auto: 1 },
   { p: B(1.12, .74, 1.5), t: B(.47, 1.66, .84), w: 1.02, h: .66 },
-  { s: 'chatgpt' }, { s: 'claude' }, { s: 'flow' }, { s: 'blender' }, { s: 'ae' }, { s: 'claude', then: 'ae', at: 7.6, mode: 'panel' }, { s: 'pr' },
+  { s: 'chatgpt' }, { s: 'claude' }, { s: 'flow' }, { s: 'blender' }, { s: 'ae' }, { s: 'chatgpt', chain: [['chatgpt', 0], ['claude', 5.4], ['ae', 13]], end: 29, mode: 'panel' }, { s: 'pr' },
   { p: B(.12, -1.5, 1.72), t: B(0, 2, 1.32), w: 3.15, h: 1.55, auto: 1 }];
 const HOLD = [6, 6];
 
@@ -69,17 +69,18 @@ export async function lab({ r, box, small }, glb, img, { onEnd }) {
   const place = () => { const th = Math.tan(cam.fov * Math.PI / 360); STOPS.forEach((s, i) => { if (s.s) return aim(cur(i), P[i], L[i], i === act ? focus : { x: .5, y: .5 }); const W = wide ? s.w : i === 0 ? 2.9 : i === n ? 2.95 : s.w * .85, d = Math.max(W / (2 * th * cam.aspect * fx), s.h * (wide ? 1 : .9) / (2 * th * fy)); L[i].copy(s.t); P[i].copy(s.p).sub(s.t).normalize().multiplyScalar(d).add(s.t); }); };
 
   let act = 0, from = -1, f = 1, T = 0, mx = 0, my = 0, ax = 0, ay = 0, turn = 0, done = false; const cp = new V(), cl = new V(), sp = new V(), sl = new V(), ep = new V(), el = new V(); let first = true, span = 1.5;
-  const cur = i => { const s = STOPS[i]; return s.then && i === act && T > s.at ? s.then : s.s; };
+  const link = s => s.chain.findLast(c => T >= c[1]) || s.chain[0];
+  const cur = i => { const s = STOPS[i]; return s.chain && i === act ? link(s)[0] : s.s; };
   const paint = (k, t) => { S[k].paint(t); S[k].tex.needsUpdate = true; };
-  const keys = Object.keys(S), length = i => { const s = STOPS[i]; return s.then ? s.at + 11 : s.s ? S[s.s].len : HOLD[i] || 12.5; };
+  const keys = Object.keys(S), length = i => { const s = STOPS[i]; return s.end || (s.s ? S[s.s].len : HOLD[i] || 12.5); };
   let last = 0, rr = 0;
-  const go = (i, cut) => { if (i === act && !first && !cut) return; dirty = 1; from = cut ? -1 : act; act = i; T = 0; done = false; last = 0; relay = -1; keys.forEach(k => { S[k].mode = STOPS[act].auto && k !== 'chatgpt' && k !== 'blender' ? 'auto' : STOPS[act].mode && (k === 'claude' || k === 'ae') ? STOPS[act].mode : 'main'; }); if (cut) { first = true; shown = ''; } else { sp.copy(cp); sl.copy(cl); f = 0; span = clamp(sp.distanceTo(P[i]) * .45 + .7, .9, 1.9); } };
+  const go = (i, cut) => { if (i === act && !first && !cut) return; dirty = 1; from = cut ? -1 : act; act = i; T = 0; done = false; last = 0; relay = -1; keys.forEach(k => { S[k].mode = act === n && k !== 'blender' ? 'auto' : STOPS[act].mode && STOPS[act].chain.some(c => c[0] === k) ? STOPS[act].mode : 'main'; }); if (cut) { first = true; shown = ''; } else { sp.copy(cp); sl.copy(cl); f = 0; span = clamp(sp.distanceTo(P[i]) * .45 + .7, .9, 1.9); } };
   const frame = (dt, t) => {
     const len = length(act); T += dt; if (reduce) T = len - .6; if (T > len && !done) { done = true; onEnd(act); } const loop = len + 2.2; if (T > loop) { T = 0; done = false; }
     const s = STOPS[act], tt = Math.min(T, len - .02);
     if (t - last > (small ? .05 : .033)) { last = t;
-      if (s.s) { const k = cur(act), u = s.then && k === s.then ? tt - s.at : tt; paint(k, u); const f = S[k].focus(u, S[k].mode); focus.x = damp(focus.x, f[0], 2.2, .035); focus.y = damp(focus.y, f[1], 2.2, .035); }
-      else { rr = (rr + 1) % keys.length; const k = keys[rr]; paint(k, act === 1 ? S[k].len - .4 : act === 0 ? (t * .8 + rr * 2) % (S[k].mode === 'auto' ? 12 : S[k].len) : S[k].mode === 'auto' ? tt : Math.min(tt * 1.4, S[k].len - .1)); } }
+      if (s.s) { const k = cur(act), u = s.chain ? tt - link(s)[1] : tt; paint(k, u); const f = S[k].focus(u, S[k].mode); focus.x = damp(focus.x, f[0], 2.2, .035); focus.y = damp(focus.y, f[1], 2.2, .035); }
+      else for (let z = act === n && !small ? 2 : 1; z--;) { rr = (rr + 1) % keys.length; const k = keys[rr]; paint(k, act === 1 ? S[k].len - .4 : act === 0 ? (t * .8 + rr * 2) % (S[k].mode === 'auto' ? 12 : S[k].len) : S[k].mode === 'auto' ? tt : Math.min(tt * 1.4, S[k].len - .1)); } }
     keys.forEach(k => { const m = get('scr_' + k).material, on = !s.s || k === cur(act) ? 1 : .025; m.userData.v = damp(m.userData.v ?? 1, on, 6, dt); m.color.setRGB(.9, .92, 1).multiplyScalar(m.userData.v); });
     const face = s.s ? cur(act) : act === 1 ? 'orb' : ''; if (face && face !== shown) { if (shown && (shown === 'orb' || face !== 'orb')) handOff(shown, face); shown = face; } else if (!face) shown = '';
     if (act === n) { const k = Math.floor(T / 2.6); if (k !== relay && k < RELAY.length) { relay = k; handOff(...RELAY[k], 1.8); } } flyComet(dt);
