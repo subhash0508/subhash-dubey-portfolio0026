@@ -1,6 +1,6 @@
 {
-  const $ = s => document.querySelector(s), ring = $('.ring'), tabs = $('.tabs'), h = $('.info h3'), p = $('.info p'), play = $('.play');
-  const own = [{ title: 'Beyond the Field', role: 'On-air package for the daily sports show at Dainik Bhaskar English: logo, openers, lower thirds and transition.', discipline: 'Motion & VFX', thumb: '../assets/images/beyond-the-field-branding.webp', video: '../assets/videos/beyond-the-field.mp4', tall: true }];
+  const $ = s => document.querySelector(s), ring = $('.ring'), tabs = $('.tabs'), h = $('.info h3'), p = $('.info p'), w = $('.with'), play = $('.play');
+  const own = [{ title: 'Beyond the Field', description: 'On-air package for the daily sports show at Dainik Bhaskar English: logo, openers, lower thirds and transition.', discipline: 'Motion & VFX', thumb: '../assets/images/beyond-the-field-branding.webp', video: '../assets/videos/beyond-the-field.mp4', tall: true }];
   const all = [...(window.PROJECTS || []).filter(x => x.video && !String(x.title).startsWith('[')).map(x => ({ ...x, thumb: x.thumbnail && '../' + x.thumbnail, video: /^https?:/.test(x.video) ? x.video : '../' + x.video })), ...own]
     .sort((a, b) => (/^https/.test(a.video) ? 1 : 0) - (/^https/.test(b.video) ? 1 : 0));
   let list = all, cur = 0, els = [];
@@ -13,7 +13,7 @@
       e.style.transform = `translate(-50%,-50%) translateX(${s * (a ? 56 + (a - 1) * 24 : 0)}%) translateZ(${-a * 240}px) rotateY(${-s * Math.min(a, 1) * 44}deg)`;
       e.style.zIndex = 20 - a; e.style.opacity = a > 3 ? 0 : 1; e.style.pointerEvents = a > 3 ? 'none' : ''; e.style.filter = a ? `brightness(${1 - a * .16})` : '';
     });
-    const x = list[cur]; h.textContent = x.title; p.textContent = x.role || x.description || ''; play.textContent = /^https/.test(x.video) ? 'Watch' : 'Play';
+    const x = list[cur]; h.textContent = x.title; p.textContent = x.description || x.role || ''; w.textContent = x.tools?.length ? 'Made with ' + x.tools.join(', ') : ''; play.textContent = /^https/.test(x.video) ? 'Watch' : 'Play';
   }
   const go = d => { stop(); cur = mod(cur + d, els.length); place(); };
   function start() {
