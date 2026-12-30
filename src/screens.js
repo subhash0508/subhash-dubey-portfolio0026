@@ -37,7 +37,7 @@ export function makeScreens(img, scale = 1.5) {
   }
   const len = L => L.reduce((a, l) => a + l.length, 0);
   /* cursor path: [time, x, y, click?] */
-  const hand = (k, t, P, who) => { if (t < P[0][0] - .4 || t > P[P.length - 1][0] + 1.2) return; let i = 0; while (i < P.length - 1 && t > P[i + 1][0]) i++; const a = P[i], b = P[Math.min(i + 1, P.length - 1)], f = b === a ? 1 : ease(t, Math.max(a[0] + .25, b[0] - .9), b[0]); const x = mix(a[1], b[1], f), y = mix(a[2], b[2], f); if (who) { const w = k.width(who, 15.5, 700) + 18; k.box(Math.min(x + 15, W - w - 4), y + 20, w, 25, '#fff', 8); k.text(who, Math.min(x + 15, W - w - 4) + 9, y + 38, 15.5, '#3a0fb0', 700); } k.cursor(x, y, P.reduce((p, q) => q[3] && t > q[0] && t < q[0] + .45 ? (t - q[0]) / .45 : p, 0)); };
+  const hand = (k, t, P, who) => { if ((who && t <= 0) || t < P[0][0] - .4 || t > P[P.length - 1][0] + 1.2) return; let i = 0; while (i < P.length - 1 && t > P[i + 1][0]) i++; const a = P[i], b = P[Math.min(i + 1, P.length - 1)], f = b === a ? 1 : ease(t, Math.max(a[0] + .25, b[0] - .9), b[0]); const x = mix(a[1], b[1], f), y = mix(a[2], b[2], f); if (who) { const w = k.width(who, 15.5, 700) + 18; k.box(Math.min(x + 15, W - w - 4), y + 20, w, 25, '#fff', 8); k.text(who, Math.min(x + 15, W - w - 4) + 9, y + 38, 15.5, '#3a0fb0', 700); } k.cursor(x, y, P.reduce((p, q) => q[3] && t > q[0] && t < q[0] + .45 ? (t - q[0]) / .45 : p, 0)); };
 
   /* ---------- The last stop: Jarvis takes two commands, Claude takes the mouse ---------- */
   const tick = (k, x, y, f) => { k.g.beginPath(); k.g.arc(x, y, 11, 0, 7); k.g.fillStyle = f >= 1 ? '#723dff' : '#403a52'; k.g.fill(); if (f >= 1) { k.g.strokeStyle = '#fff'; k.g.lineWidth = 2.6; k.g.beginPath(); k.g.moveTo(x - 5, y); k.g.lineTo(x - 1.2, y + 4); k.g.lineTo(x + 5.5, y - 4.5); k.g.stroke(); } else if (f > 0) { k.g.strokeStyle = '#ac8fff'; k.g.lineWidth = 3; k.g.beginPath(); k.g.arc(x, y, 11, -1.57, -1.57 + 6.283 * f); k.g.stroke(); } };
@@ -86,6 +86,7 @@ export function makeScreens(img, scale = 1.5) {
     if (gr > 0) { k.box(TX, 346, TW * gr, 34, '#9f7dff', 5); if (gr > .25) k.text('Colour, one look for every shot', TX + 12, 369, 15.5, '#08050f', 700); }
     if (t > 6.2) { const x = TX + TW * beat / RB; k.box(x - 1, 332, 2.5, 196, '#fff'); k.box(x - 7, 330, 15, 12, '#fff', 3); }
     if (xp > 0) { k.box(302, 232, 340, 74, '#140f20f2', 14, '#723dff'); k.text(xp < 1 ? 'Exporting the showreel' : 'Showreel ready', 472, 264, 19, '#fff', 700, SANS, 'center'); k.box(326, 280, 292, 8, '#42395a', 4); k.box(326, 280, 292 * xp, 8, '#895dff', 4); }
+    if (t <= 0) return;
     k.box(1.5, 1.5, W - 3, H - 3, null, 4); k.g.strokeStyle = '#895dff'; k.g.lineWidth = 3; k.g.stroke(); { const s = 'Claude has the mouse', w = k.width(s, 15.5, 650) + 28; k.box(W / 2 - w / 2, 4, w, 27, '#723dff', 9); k.text(s, W / 2, 23, 15.5, '#fff', 650, SANS, 'center'); }
     hand(k, t, [[.1, 470, 260], ...REEL.flatMap((_, i) => { const [x, y] = bin(i); return [[put(i) - .4, x + 40, y + 24, 1], [put(i), TX + TW * i / 9 + 44, 408]]; }), [6.2, TX + 98, 405, 1], [7.7, TX + TW - 60, 405, 1], [8.1, TX + TW * .25, 405, 1], [9.3, TX + TW * .88, 405, 1], [9.7, TX + 20, 362, 1], [11.1, TX + TW - 30, 362], [11.5, 152, 18, 1], [13, 560, 200]], 'Claude'); };
 
