@@ -7,7 +7,7 @@ import { stage, sun, whileVisible, model, texture, material, damp, clamp, reduce
 const V = (x, y, z = 0) => new THREE.Vector3(x, y, z);
 function glow() {
   const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), r = g.createRadialGradient(128, 128, 0, 128, 128, 128);
-  r.addColorStop(0, 'rgba(150,185,255,.8)'); r.addColorStop(.35, 'rgba(40,95,255,.4)'); r.addColorStop(1, 'rgba(20,60,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 256, 256);
+  r.addColorStop(0, 'rgba(196,168,255,.8)'); r.addColorStop(.35, 'rgba(112,60,255,.4)'); r.addColorStop(1, 'rgba(89,18,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 256, 256);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 export async function hero(el, glb, maps) {
@@ -16,7 +16,7 @@ export async function hero(el, glb, maps) {
   const U = { r: { value: new THREE.Vector2(16, 9) }, m: { value: new THREE.Vector2() }, o: { value: new THREE.Vector2(0, .06) }, t: { value: 0 }, k: { value: 0 } };
   const sheet = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: U, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 q;void main(){q=uv;gl_Position=vec4(position.xy,1.,1.);}', fragmentShader: LIGHT })); sheet.frustumCulled = false; sheet.renderOrder = -10; scene.add(sheet); scene.background = new THREE.Color('#000');
   sun(scene, V(-7, 15, 13), V(0, 1, 0), 12, 2.2);
-  [['#5f8bff', 9, 5, 6, 150], ['#ffffff', -9, 6, 8, 130], ['#1f4dff', 0, 7, -3, 120]].forEach(([c, x, y, z, p]) => { const l = new THREE.PointLight(c, p, 40); l.position.set(x, y, z); scene.add(l); });
+  [['#895fff', 9, 5, 6, 150], ['#ffffff', -9, 6, 8, 130], ['#5f1fff', 0, 7, -3, 120]].forEach(([c, x, y, z, p]) => { const l = new THREE.PointLight(c, p, 40); l.position.set(x, y, z); scene.add(l); });
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(90, 40), new THREE.ShadowMaterial({ color: '#000000', opacity: .55, depthWrite: false })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
 
   const root = await model(glb, maps, ['N1_', 'N2_']); scene.add(root);
@@ -31,16 +31,16 @@ export async function hero(el, glb, maps) {
   const me = new THREE.Mesh(new THREE.PlaneGeometry(S, S), new THREE.MeshBasicMaterial({ map: texture(maps.me), transparent: true, alphaTest: .02, toneMapped: false, clippingPlanes: [clip] })); me.position.y = S / 2 - 1.15; me.renderOrder = 3; P.add(me);
   const halo = new THREE.Mesh(new THREE.PlaneGeometry(13, 13), new THREE.MeshBasicMaterial({ map: glow(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); halo.position.set(0, 4.6, -1.6); P.add(halo);
   const ring = new THREE.Mesh(new THREE.TorusGeometry(3.4, .085, 24, 160), material('chrome')); ring.position.set(0, 4.5, -.9); P.add(ring);
-  const lit = new THREE.Mesh(new THREE.TorusGeometry(3.26, .03, 12, 160), new THREE.MeshBasicMaterial({ color: '#9dbbff', toneMapped: false })); lit.position.copy(ring.position); P.add(lit);
+  const lit = new THREE.Mesh(new THREE.TorusGeometry(3.26, .03, 12, 160), new THREE.MeshBasicMaterial({ color: '#b69dff', toneMapped: false })); lit.position.copy(ring.position); P.add(lit);
 
   /* three glass cubes, one skill in each */
-  const glass = new THREE.MeshPhysicalMaterial({ color: '#eef3ff', roughness: .03, transmission: 1, thickness: 1.1, ior: 1.24, clearcoat: 1, attenuationColor: new THREE.Color('#6f98ff'), attenuationDistance: 5 });
+  const glass = new THREE.MeshPhysicalMaterial({ color: '#f2eeff', roughness: .03, transmission: 1, thickness: 1.1, ior: 1.24, clearcoat: 1, attenuationColor: new THREE.Color('#946fff'), attenuationDistance: 5 });
   const gold = material('cobalt'), iv = material('ivory');
   const mk = (geo, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); return o; };
   const inner = {
     motion() { const g = new THREE.Group(), c = new THREE.CubicBezierCurve3(V(-.52, -.4), V(.25, -.4), V(-.25, .4), V(.52, .4)); g.add(mk(new THREE.TubeGeometry(c, 60, .065, 14), gold)); [[-.52, -.4], [.52, .4]].forEach(p => { const k = mk(new RoundedBoxGeometry(.26, .26, .26, 4, .04), iv, ...p); k.rotation.z = Math.PI / 4; g.add(k); }); const dot = mk(new THREE.SphereGeometry(.12, 24, 16), iv); g.add(dot); g.userData.tick = t => c.getPoint(.5 - .5 * Math.cos(t * 1.8), dot.position); return g; },
     edit() { const g = new THREE.Group(), s = new THREE.Shape(); s.moveTo(-.34, -.42); s.lineTo(.46, 0); s.lineTo(-.34, .42); s.closePath(); const e = new THREE.ExtrudeGeometry(s, { depth: .22, bevelEnabled: true, bevelSize: .07, bevelThickness: .07, bevelSegments: 6 }); e.translate(0, 0, -.11); g.add(mk(e, gold)); return g; },
-    ai() { const g = new THREE.Group(), core = mk(new THREE.IcosahedronGeometry(.27, 5), gold); g.add(core); const pts = [[-.48, .42, .2], [.5, .38, -.2], [-.46, -.44, -.2], [.48, -.42, .2]], ps = pts.map(p => { const c = new THREE.LineCurve3(V(0, 0), V(...p)); g.add(mk(new THREE.TubeGeometry(c, 8, .032, 10), iv), mk(new THREE.SphereGeometry(.125, 24, 16), iv, ...p)); const d = mk(new THREE.SphereGeometry(.065, 12, 10), new THREE.MeshBasicMaterial({ color: '#9dbbff' })); g.add(d); return [c, d]; }); g.userData.tick = t => { ps.forEach(([c, d], i) => c.getPoint((t * .8 + i * .25) % 1, d.position)); core.scale.setScalar(1 + .08 * Math.sin(t * 3)); }; return g; }
+    ai() { const g = new THREE.Group(), core = mk(new THREE.IcosahedronGeometry(.27, 5), gold); g.add(core); const pts = [[-.48, .42, .2], [.5, .38, -.2], [-.46, -.44, -.2], [.48, -.42, .2]], ps = pts.map(p => { const c = new THREE.LineCurve3(V(0, 0), V(...p)); g.add(mk(new THREE.TubeGeometry(c, 8, .032, 10), iv), mk(new THREE.SphereGeometry(.125, 24, 16), iv, ...p)); const d = mk(new THREE.SphereGeometry(.065, 12, 10), new THREE.MeshBasicMaterial({ color: '#b69dff' })); g.add(d); return [c, d]; }); g.userData.tick = t => { ps.forEach(([c, d], i) => c.getPoint((t * .8 + i * .25) % 1, d.position)); core.scale.setScalar(1 + .08 * Math.sin(t * 3)); }; return g; }
   };
   const cubes = ['motion', 'edit', 'ai'].map(k => { const g = new THREE.Group(), b = new THREE.Mesh(new RoundedBoxGeometry(1.75, 1.75, 1.75, 8, .24), glass), i = inner[k](); g.add(b, i); g.userData = { i, spin: 0, label: el.querySelector(`[data-skill=${k}]`) }; scene.add(g); return g; });
   cubes.forEach(c => c.userData.label.addEventListener('pointerenter', () => gsap.to(c.userData, { spin: '+=6.283', duration: 1.3, ease: 'power3.out' })));

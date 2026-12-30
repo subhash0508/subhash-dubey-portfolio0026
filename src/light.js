@@ -1,4 +1,4 @@
-/* One sheet of blue light for the whole site. It folds slowly and bends around the pointer. */
+/* One sheet of violet light for the whole site. It folds slowly and bends around the pointer. */
 export const LIGHT = `uniform vec2 r,m,o;uniform float t,k;varying vec2 q;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
@@ -8,7 +8,7 @@ vec2 w=vec2(f(u*.9+t*.05),f(u*.9+vec2(5.2,1.3)-t*.04));float x=u.x*.8+u.y*.45+w.
 float s=.5+.5*sin(x*6.2+w.y*5.),fold=pow(s,7.),soft=pow(s,2.)*.3;
 float dist=length((q-.5-o)*vec2(1.,1.1)),fall=smoothstep(.85,.05,dist);
 float g=(fold*.75+soft)*(.35+near*.55)*fall*k;
-vec3 c=vec3(.03,.13,.95)*g*1.15+vec3(.35,.55,1.)*pow(g,2.)*1.1+vec3(1.)*pow(g,5.)*.8;
+vec3 c=vec3(.24,.10,.86)*g*1.15+vec3(.66,.46,1.)*pow(g,2.)*1.1+vec3(1.,.93,1.)*pow(g,5.)*.8;
 c+=(h(q*r+t)-.5)*.014;gl_FragColor=vec4(max(c,0.),1.);}`;
 
 export function light() {

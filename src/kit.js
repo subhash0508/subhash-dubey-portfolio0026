@@ -11,13 +11,13 @@ export const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 export const B = (x, y, z) => new THREE.Vector3(x, z, -y);
 
 const COL = {
-  white: '#ffffff', ivory: '#ffffff', cobalt: '#1238ff', navy: '#0a0f24', tomato: '#1238ff', marigold: '#86a8ff', pink: '#ffffff', gold: '#ffffff', nameFace: '#dfe7ff', goldDeep: '#0b2cff',
-  sky: '#4d7dff', ink: '#05070f', steel: '#c9d2e6', plat: '#0b1024', leaf: '#4d7dff', glow: '#6f98ff',
-  skin: '#c98a5e', hair: '#0c0b0d', hood: '#14235c', string: '#ffffff', lip: '#a4564a', ew: '#ffffff', ep: '#1c100a', visor: '#05070f', g: '#ffffff', chrome: '#dfe8ff'
+  white: '#ffffff', ivory: '#ffffff', cobalt: '#5912ff', navy: '#110a24', tomato: '#5912ff', marigold: '#a686ff', pink: '#ffffff', gold: '#ffffff', nameFace: '#e8dfff', goldDeep: '#560bff',
+  sky: '#7c4dff', ink: '#08050f', steel: '#d0c9e6', plat: '#120b24', leaf: '#7c4dff', glow: '#946fff',
+  skin: '#c98a5e', hair: '#0c0b0d', hood: '#28145c', string: '#ffffff', lip: '#a4564a', ew: '#ffffff', ep: '#1c100a', visor: '#08050f', g: '#ffffff', chrome: '#e7dfff'
 };
-Object.assign(COL, { wall: '#0c1430', panel: '#141f49', light: '#dbe6ff', strip: '#2c5cff' });
+Object.assign(COL, { wall: '#160c30', panel: '#231449', light: '#e4dbff', strip: '#672cff' });
 const METAL = { steel: .3, chrome: .12 };
-const GLOW = { goldDeep: '#0a1fd0' };
+const GLOW = { goldDeep: '#480ad0' };
 const MATTE = new Set(['hood', 'skin', 'hair', 'string', 'lip', 'plat', 'leaf']);
 const FLAT = new Set(['glow', 'g', 'light', 'strip']);
 const cache = {}, tex = {};
@@ -34,12 +34,12 @@ export function material(name, maps) {
     return cache[name] = new THREE.MeshBasicMaterial({ map: t, transparent: name.startsWith('img_icon'), toneMapped: false });
   }
   if (FLAT.has(name)) return cache[name] = new THREE.MeshBasicMaterial({ color: COL[name], toneMapped: false });
-  if (name === 'glass') return cache[name] = new THREE.MeshPhysicalMaterial({ color: '#bcd0ff', transparent: true, opacity: .2, roughness: .04, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false });
+  if (name === 'glass') return cache[name] = new THREE.MeshPhysicalMaterial({ color: '#cdbcff', transparent: true, opacity: .2, roughness: .04, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false });
   const matte = MATTE.has(name);
   const metal = METAL[name];
   return cache[name] = new THREE.MeshPhysicalMaterial({
     name, envMapIntensity: name === 'plat' ? .3 : 1, color: COL[name] || '#f0f', roughness: metal || (name === 'plat' ? .28 : name === 'wall' || name === 'panel' ? .55 : matte ? .7 : .3), metalness: metal ? .82 : 0, emissive: new THREE.Color(GLOW[name] || '#000000'),
-    clearcoat: matte ? 0 : name === 'wall' || name === 'panel' ? .25 : .8, clearcoatRoughness: .1, sheen: name === 'hood' ? .6 : 0, sheenColor: new THREE.Color('#7f8cff')
+    clearcoat: matte ? 0 : name === 'wall' || name === 'panel' ? .25 : .8, clearcoatRoughness: .1, sheen: name === 'hood' ? .6 : 0, sheenColor: new THREE.Color('#a87fff')
   });
 }
 function plain(g) { // de-quantise so geometry can be merged
