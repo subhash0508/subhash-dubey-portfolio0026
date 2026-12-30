@@ -27,6 +27,10 @@ export function visit({ el, images, outside, studio }) {
   $$('[data-at]').forEach(b => b.addEventListener('click', () => R?.jump(+b.dataset.at)));
   setInterval(() => { if (R && mode === 'in' && at === 6) { const k = Math.min(2, Math.floor(R.at / 12)); $$('[data-at]').forEach((b, i) => b.setAttribute('aria-pressed', String(i === k))); } }, 300);
 
+  /* the talk with Jarvis at the last stop, in step with the screens */
+  const TALK = [[0, '“Jarvis, make a motion graphic in After Effects.”', ''], [2.2, '', '“On it. Watch the After Effects screen.”'], [14.6, '“Good. Now edit my showreel in Premiere Pro.”', ''], [16.6, '', '“Claude has the mouse. Watch it edit.”'], [36.6, '', '“Your showreel is ready.”']], [meB, jarB] = $$('.talk p'); let line = -1;
+  setInterval(() => { if (!R || mode !== 'in' || at !== n - 1) { line = -1; return; } const k = TALK.findLastIndex(q => R.at >= q[0]); if (k === line) return; line = k; let me = '', ja = ''; TALK.slice(0, k + 1).forEach(([, a, b]) => { if (a) { me = a; ja = ''; } if (b) ja = b; }); meB.textContent = me; if (ja) jarB.textContent = ja; jarB.style.visibility = ja ? '' : 'hidden'; }, 200);
+
   /* pointer, touch and keys */
   const xy = e => { const b = canvas.getBoundingClientRect(); return [(e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2]; }; let down = null;
   canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
