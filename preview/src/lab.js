@@ -8,7 +8,7 @@ const V = THREE.Vector3;
 const BAKED = ['shell', 'desk', 'props', 'chair', 'plant', 'man_body', 'man_clothes', 'man_x', 'man_hair'];
 const STOPS = [
   { p: B(1.75, -2.9, 1.8), t: B(-.12, 1.3, 1.16), w: 4.5, h: 2.7, auto: 1 },
-  { p: B(1.3, .62, 1.42), t: B(.42, 1.66, .9), w: 1.15, h: .74 },
+  { p: B(1.12, .74, 1.5), t: B(.47, 1.66, .84), w: 1.02, h: .66 },
   { s: 'chatgpt' }, { s: 'claude' }, { s: 'flow' }, { s: 'blender' }, { s: 'ae' }, { s: 'claude', then: 'ae', at: 7.6, mode: 'panel' }, { s: 'pr' },
   { p: B(.12, -1.5, 1.72), t: B(0, 2, 1.32), w: 3.15, h: 1.55, auto: 1 }];
 const HOLD = [6, 6];
@@ -23,7 +23,7 @@ export async function lab(el, glb, img, onStep, onEnd, onPick) {
   const root = gltf.scene, get = n => root.getObjectByName(n); scene.add(root);
 
   /* materials: baked light for the room, plain light for lamps, live canvases for the screens */
-  const U = { time: { value: 0 }, yaw: { value: 0 }, type: { value: 0 }, fade: { value: 1 } }, LED = { led: '#5f8dff', ledw: '#eef3ff', ledd: '#5c86ff', warm: '#ffd9ac' };
+  const U = { time: { value: 0 }, yaw: { value: 0 }, type: { value: 0 }, fade: { value: 1 }, lamp: { value: 0 } }, LED = { led: '#5f8dff', ledw: '#eef3ff', ledd: '#5c86ff', warm: '#ffd9ac' };
   const person = m => { m.onBeforeCompile = s => { Object.assign(s.uniforms, { uT: U.time, uYaw: U.yaw, uType: U.type, uFade: U.fade });
     s.vertexShader = 'uniform float uT,uYaw,uType;\n' + s.vertexShader.replace('#include <project_vertex>', `
       vec4 wp = modelMatrix * vec4(transformed, 1.); float hw = smoothstep(1.13, 1.23, wp.y), cw = smoothstep(.75, 1.05, wp.y);
@@ -32,10 +32,12 @@ export async function lab(el, glb, img, onStep, onEnd, onPick) {
       wp.y += f * uType * .006 * max(0., sin(uT * 13. + floor(wp.x * 48.) * 2.1));
       vec4 mvPosition = viewMatrix * wp; gl_Position = projectionMatrix * mvPosition;`);
     s.fragmentShader = 'uniform float uFade;\n' + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); if (uFade < n + .001) discard;'); }; return m; };
+  /* the desk lamp steps aside while Premiere is on, so nothing covers the screen */
+  const aside = m => { m.onBeforeCompile = s => { s.uniforms.uLamp = U.lamp; s.vertexShader = 'varying vec3 vW;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vW = (modelMatrix * vec4(transformed, 1.)).xyz;'); s.fragmentShader = 'uniform float uLamp; varying vec3 vW;\n' + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n if (uLamp > .5 && vW.x > 1.1 && vW.x < 1.53 && vW.y > .742 && vW.y < 1.27 && vW.z > -1.8 && vW.z < -1.5) discard;'); }; return m; };
   const people = [];
   root.traverse(o => { if (!o.isMesh) return; const n = (BAKED.includes(o.name) ? o.name : BAKED.includes(o.parent?.name) ? o.parent.name : ''), mn = o.material.name;
-    if (n) { o.material = new THREE.MeshBasicMaterial({ map: maps[BAKED.indexOf(n)], toneMapped: false, side: n === 'plant' || n === 'man_clothes' || n === 'man_hair' ? THREE.DoubleSide : THREE.FrontSide, alphaTest: n === 'man_hair' ? .35 : 0 }); if (/man_|chair/.test(n)) { person(o.material); o.frustumCulled = false; people.push(o); } }
-    else if (LED[mn]) o.material = new THREE.MeshBasicMaterial({ color: LED[mn], toneMapped: false });
+    if (n) { o.material = new THREE.MeshBasicMaterial({ map: maps[BAKED.indexOf(n)], toneMapped: false, side: n === 'plant' || n === 'man_clothes' || n === 'man_hair' ? THREE.DoubleSide : THREE.FrontSide, alphaTest: n === 'man_hair' ? .35 : 0 }); if (/man_|chair/.test(n)) { person(o.material); o.frustumCulled = false; people.push(o); } if (n === 'desk') aside(o.material); }
+    else if (LED[mn]) { o.material = new THREE.MeshBasicMaterial({ color: LED[mn], toneMapped: false }); if (mn === 'warm') aside(o.material); }
     else if (mn === 'city') o.material = new THREE.MeshBasicMaterial({ map: city, toneMapped: false }); });
   get('orb').visible = false;
   await document.fonts.load('600 16px "Anek Latin"').catch(() => 0);
@@ -60,7 +62,7 @@ export async function lab(el, glb, img, onStep, onEnd, onPick) {
   const RELAY = [['orb', 'claude'], ['claude', 'flow'], ['flow', 'ae'], ['ae', 'pr']]; let relay = -1, shown = '';
 
   let vw = 1, vh = 1, wide = true, fx = .6, fy = .8, dirty = 1; const n = STOPS.length - 1, P = STOPS.map(() => new V()), L = STOPS.map(() => new V()), focus = new THREE.Vector2(.5, .5);
-  const aim = (k, p, l, f) => { const q = panel[k], th = Math.tan(cam.fov * Math.PI / 360), big = wide ? 1.06 : .66, d = Math.max(q.w * big / (2 * th * cam.aspect * fx), wide ? q.h * 1.08 / (2 * th * fy) : 0); l.copy(q.o); if (!wide) l.addScaledVector(q.x, (clamp(f.x, .33, .67) - .5) * q.w).addScaledVector(q.y, -(f.y - .5) * q.h * .35); p.copy(l).addScaledVector(q.n, d).addScaledVector(q.x, wide ? d * .13 : 0).addScaledVector(q.y, d * .05); };
+  const aim = (k, p, l, f) => { const q = panel[k], th = Math.tan(cam.fov * Math.PI / 360), tab = !wide && vw > 600, big = wide ? 1.06 : tab ? 1.04 : .66, d = Math.max(q.w * big * (k === 'blender' ? 1.12 : 1) / (2 * th * cam.aspect * fx), wide ? q.h * 1.08 / (2 * th * fy) : 0); l.copy(q.o); if (!wide && !tab) l.addScaledVector(q.x, (clamp(f.x, .33, .67) - .5) * q.w).addScaledVector(q.y, -(f.y - .5) * q.h * .35); p.copy(l).addScaledVector(q.n, d).addScaledVector(q.x, wide ? d * .13 : 0).addScaledVector(q.y, d * .05); };
   function resize() { vw = box.clientWidth; vh = box.clientHeight; wide = vw > 860; r.setSize(vw, vh, false); cam.aspect = vw / vh; fx = wide ? .62 : .96; fy = wide ? .84 : .5; cam.setViewOffset(vw, vh, wide ? -vw * .172 : 0, wide ? -vh * .0 + vh * .035 : vh * .2, vw, vh); dirty = 1; }
   new ResizeObserver(resize).observe(box); resize();
   const place = () => { const th = Math.tan(cam.fov * Math.PI / 360); STOPS.forEach((s, i) => { if (s.s) return aim(cur(i), P[i], L[i], i === act ? focus : { x: .5, y: .5 }); const W = wide ? s.w : i === 0 ? 2.9 : i === n ? 2.95 : s.w * .85, d = Math.max(W / (2 * th * cam.aspect * fx), s.h * (wide ? 1 : .9) / (2 * th * fy)); L[i].copy(s.t); P[i].copy(s.p).sub(s.t).normalize().multiplyScalar(d).add(s.t); }); };
@@ -79,7 +81,7 @@ export async function lab(el, glb, img, onStep, onEnd, onPick) {
     if (t - last > (small ? .05 : .033)) { last = t;
       if (s.s) { const k = cur(act), u = s.then && k === s.then ? tt - s.at : tt; paint(k, u); const f = S[k].focus(u, S[k].mode); focus.x = damp(focus.x, f[0], 2.2, .035); focus.y = damp(focus.y, f[1], 2.2, .035); }
       else { rr = (rr + 1) % keys.length; const k = keys[rr]; paint(k, act === 1 ? S[k].len - .4 : act === 0 ? (t * .8 + rr * 2) % (S[k].mode === 'auto' ? 12 : S[k].len) : S[k].mode === 'auto' ? tt : Math.min(tt * 1.4, S[k].len - .1)); } }
-    keys.forEach(k => { const m = get('scr_' + k).material, on = !s.s || k === cur(act) ? 1 : .1; m.userData.v = damp(m.userData.v ?? 1, on, 6, dt); m.color.setRGB(.9, .92, 1).multiplyScalar(m.userData.v); });
+    keys.forEach(k => { const m = get('scr_' + k).material, on = !s.s || k === cur(act) ? 1 : .025; m.userData.v = damp(m.userData.v ?? 1, on, 6, dt); m.color.setRGB(.9, .92, 1).multiplyScalar(m.userData.v); });
     const face = s.s ? cur(act) : act === 1 ? 'orb' : ''; if (face && face !== shown) { if (shown && (shown === 'orb' || face !== 'orb')) handOff(shown, face); shown = face; } else if (!face) shown = '';
     if (act === n) { const k = Math.floor(T / 2.6); if (k !== relay && k < RELAY.length) { relay = k; handOff(...RELAY[k], 1.8); } } flyComet(dt);
     /* camera: glide from stop to stop, easing back a little on the way */
@@ -89,7 +91,7 @@ export async function lab(el, glb, img, onStep, onEnd, onPick) {
     ax = damp(ax, reduce ? 0 : mx, 3, dt); ay = damp(ay, reduce ? 0 : my, 3, dt); const far = cp.distanceTo(cl); cp.x += ax * far * .1; cp.y -= ay * far * .06; if (!reduce) { cp.x += Math.sin(t * .31) * far * .008; cp.y += Math.sin(t * .43) * far * .006; }
     cam.position.copy(cp); cam.lookAt(cl);
     const inFront = cp.z < .35, show = q > 1.35 && q < n - .45 ? 0 : 1; U.fade.value = damp(U.fade.value, show && !(inFront && q > 1.6) ? 1 : 0, 9, dt); people.forEach(o => { o.visible = U.fade.value > .01; });
-    U.time.value = t; turn = damp(turn, act === 1 ? -.62 : .16 * Math.sin(t * .37), 2.5, dt); U.yaw.value = turn; U.type.value = act === 1 || act === n ? 0 : Math.sin(t * .6) > -.5 ? 1 : 0;
+    U.time.value = t; U.lamp.value = Math.abs(q - 8) < .5 ? 1 : 0; turn = damp(turn, act === 1 ? -.62 : .16 * Math.sin(t * .37), 2.5, dt); U.yaw.value = turn; U.type.value = act === 1 || act === n ? 0 : Math.sin(t * .6) > -.5 ? 1 : 0;
     orbU.k.value = damp(orbU.k.value, act === 1 || act === n ? .6 + .4 * Math.sin(t * 6) : .15, 4, dt); rings.forEach((m, j) => { const u = (t * .45 + j / 3) % 1; m.scale.setScalar(.07 + .2 * u); m.material.opacity = (act === 1 ? .75 : 0) * (1 - u) * Math.min(1, u * 6); m.visible = act === 1; });
     dust.position.set(.12 * Math.sin(t * .11), .1 * Math.sin(t * .17), .1 * Math.cos(t * .13));
     r.render(scene, cam);
