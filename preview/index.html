@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subhash Dubey portfolio preview</title>
+<meta name="claude:search" content="Preview of a 3D portfolio website for Subhash Dubey, a motion graphics designer and video editor. His photo stands behind white and blue 3D letters and glass cubes, a scroll-driven 3D AI lab shows his workflow, and a 3D showreel gallery plays his work.">
+<meta name="theme-color" content="#05070f">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <a href="#home" class="logo">Subhash Dubey</a>
+  <nav aria-label="Primary"><a href="#lab">AI Lab</a><a href="#showreel">Showreel</a><a href="#experience">Experience</a><a href="#contact">Contact</a></nav>
+</header>
+<main>
+<section id="home">
+  <canvas aria-hidden="true"></canvas>
+  <h1>Subhash Dubey</h1>
+  <img class="still" src="tex/me.webp" alt="Subhash Dubey, smiling, in a navy polo shirt">
+  <a class="skill" data-skill="motion" href="#showreel">Motion graphics</a><a class="skill" data-skill="edit" href="#showreel">Video editing</a><a class="skill" data-skill="ai" href="#lab">AI automation</a>
+  <div class="intro"><p>Senior motion graphics designer and video editor at Dainik Bhaskar English, Bhopal.</p><div><a class="btn" href="#showreel">Watch showreel</a><a class="btn line" href="#lab">Enter the AI Lab</a></div></div>
+</section>
+
+<section id="lab" aria-label="AI Lab">
+  <div class="lab-view">
+    <canvas aria-hidden="true"></canvas>
+    <img class="lab-still" src="tex/room/still.webp" alt="A dark editing studio at dusk: an editor at a desk with five monitors, a laptop and a blue glowing assistant">
+    <ol class="steps">
+      <li class="step"><h2>AI Lab</h2><p>This is how I work. One idea goes in, a finished video comes out, and every screen on this desk has a job.</p></li>
+      <li class="step"><h3>I give the command</h3><p class="say">“Make a 30 second explainer: how a lander touches down on the Moon.”</p><p>My assistant listens, then hands each part to the right tool.</p></li>
+      <li class="step"><h3>ChatGPT plans the story</h3><p>Script, characters, a six-frame storyboard and a first prompt for every shot.</p></li>
+      <li class="step"><h3>Claude writes the full prompt</h3><p>Subject, camera, light, motion and what to avoid. The more exact the prompt, the better the shot.</p></li>
+      <li class="step"><h3>Google Flow makes the video</h3><p>The prompt arrives, the shot generates, and I compare it with takes from Runway, Seedance, Kling and Freepik.</p></li>
+      <li class="step"><h3>Blender builds the 3D</h3><p>When a shot needs full control, I model, light and render it myself.</p></li>
+      <li class="step"><h3>After Effects moves it</h3><p>Expressions animate the layers, a JSX script builds them, and a MOGRT makes them reusable.</p><div class="chips" role="group" aria-label="Choose what to watch in After Effects"><button data-at="0" aria-pressed="true">Expression</button><button data-at="10" aria-pressed="false">JSX script</button><button data-at="20" aria-pressed="false">MOGRT</button></div></li>
+      <li class="step"><h3>AI builds my plugins</h3><p>I describe the tool. Claude writes the panel, After Effects runs it, and one click builds and exports the MOGRT.</p></li>
+      <li class="step"><h3>Premiere Pro finishes it</h3><p>Drop in the MOGRT, change the title, grade the footage, export.</p></li>
+      <li class="step"><h3>Now, all of it on its own</h3><p>One command. Claude runs the project while After Effects builds the graphics and Premiere Pro cuts the video.</p><a class="btn" href="#showreel">See the finished work</a></li>
+    </ol>
+    <button class="play-all" aria-pressed="false"><i></i><span>Play the process</span></button>
+    <div class="lab-nav" role="group" aria-label="AI Lab stops"><button>Studio</button><button>Command</button><button>ChatGPT</button><button>Claude</button><button>Flow</button><button>Blender</button><button>After Effects</button><button>AI plugins</button><button>Premiere</button><button>Automation</button></div>
+  </div>
+</section>
+
+<section id="showreel">
+  <div class="wrap top"><h2>Showreel</h2><div class="tabs" role="group" aria-label="Filter showreel"></div></div>
+  <div class="ring" tabindex="0" role="group" aria-label="Showreel gallery, use left and right arrow keys"></div>
+  <div class="wrap info"><div aria-live="polite"><h3></h3><p></p></div><div class="ctl"><button aria-label="Previous video" data-d="-1"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><button class="btn play">Play</button><button aria-label="Next video" data-d="1"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button></div></div>
+</section>
+
+<section id="experience"><div class="wrap">
+  <h2>Six years of news, explainers and brand films</h2>
+  <ul>
+    <li><b>2024 to now</b><div><h3>Dainik Bhaskar English</h3><p>Senior motion graphics designer. Co-developed the launch graphics package, and do team-lead work for a five-person motion team.</p></div></li>
+    <li><b>2023 to 2024</b><div><h3>Freelance, Indore</h3><p>Senior video editor and motion designer for brands, creators and YouTube channels.</p></div></li>
+    <li><b>2021 to 2023</b><div><h3>StudyIQ IAS, Delhi</h3><p>Senior executive, animation. Explainers, animated maps and series openers.</p></div></li>
+    <li><b>2018 to 2021</b><div><h3>Freelance, Indore</h3><p>Editing, colour, sound, animated logos and brand intros.</p></div></li>
+  </ul>
+  <a class="award" href="../assets/awards/prashasti-certificate.webp"><img src="../assets/awards/prashasti-certificate.webp" alt="Prashasti certificate of appreciation, Bhaskar English, June 2026" loading="lazy"><span><b>Prashasti Recognition, June 2026</b>Bhaskar English</span></a>
+</div></section>
+
+<section id="contact"><div class="wrap">
+  <h2>Have a story that needs to move?</h2>
+  <p><a href="mailto:subhashdubeyofficial@gmail.com">subhashdubeyofficial@gmail.com</a></p><p><a href="tel:+918962283817">+91 89622 83817</a></p>
+  <div class="links"><a href="https://www.behance.net/subhashdubey">Behance</a><a href="https://www.linkedin.com/in/subhash-dubey-4158206a/">LinkedIn</a><a href="https://www.youtube.com/@sdmotionstudio-p8s">SDMotion Studio</a><a href="https://www.youtube.com/@subhashdubey-01">Storyverse SD</a><a href="https://www.instagram.com/vsproduction01">Instagram</a></div>
+</div></section>
+</main>
+<script src="../projects.js"></script>
+<script src="reel.js"></script>
+<script src="scene.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+import heroGlb from './hero.glb';
+import { hero } from './hero.js'; import { lab } from './lab.js';
+const T = 'tex/', IC = '../assets/icons/';
+const SRC = { moon: 'moon-atlas.jpg', chatgpt: 'icon_chatgpt.webp', claude: 'icon_claude.webp', flow: 'icon_gemini.webp', blender: 'icon_blender.webp', ae: 'icon_after-effects.webp', pr: 'icon_premiere-pro.webp', i_runway: 'icon_runway.webp', i_kling: 'icon_kling.webp', i_seedance: 'icon_seedance.webp', i_freepik: 'icon_freepik.webp', ...Object.fromEntries([0, 1, 2, 3, 4, 5].map(i => ['sb' + i, `sb${i}.webp`])) };
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const buf = u => u.buffer.slice(u.byteOffset, u.byteOffset + u.byteLength);
+const room = () => new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'studio.js'; s.onload = () => ok(Uint8Array.from(atob(window.STUDIO), c => c.charCodeAt(0)).buffer); s.onerror = no; document.head.append(s); });
+const images = () => Promise.all(Object.entries(SRC).map(([k, v]) => new Promise(ok => { const i = new Image(); i.onload = () => ok([k, i]); i.onerror = () => ok([k, null]); i.src = T + v; }))).then(Object.fromEntries);
+hero($('#home'), buf(heroGlb), { me: T + 'me.webp', bg: T + 'room/hero.webp' }).catch(e => console.error(e));
+
+const L = $('#lab'), steps = $$('.step'), nav = $$('.lab-nav button'), n = steps.length, play = $('.play-all'); let api, auto = false, at = 0;
+const go = i => { const r = L.getBoundingClientRect(); scrollTo({ top: scrollY + r.top + (r.height - innerHeight) * i / (n - 1), behavior: 'smooth' }); };
+const setAuto = v => { auto = v; play.setAttribute('aria-pressed', String(v)); play.querySelector('span').textContent = v ? 'Pause' : 'Play the process'; };
+const onStep = i => { at = i; steps.forEach((s, k) => { s.classList.toggle('on', k === i); s.inert = k !== i; }); nav.forEach((b, k) => { if (k === i) { b.setAttribute('aria-current', 'step'); const p = b.parentNode; p.scrollTo({ left: b.offsetLeft - p.clientWidth / 2 + b.clientWidth / 2, behavior: 'smooth' }); } else b.removeAttribute('aria-current'); }); };
+nav.forEach((b, i) => b.addEventListener('click', () => { setAuto(false); go(i); })); onStep(0);
+play.addEventListener('click', () => { setAuto(!auto); if (auto) go(at === n - 1 || at < 1 ? 1 : at); });
+$$('[data-play]').forEach(b => b.addEventListener('click', () => { setAuto(true); go(1); }));
+['wheel', 'touchmove'].forEach(e => addEventListener(e, () => auto && setAuto(false), { passive: true }));
+addEventListener('keydown', e => { if (auto && /Arrow|Page|Home|End|^ $/.test(e.key) && e.target === document.body) setAuto(false); });
+new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); Promise.all([images(), room()]).then(([img, glb]) => lab(L, glb, img, onStep, i => { if (!auto) return; if (i < n - 1) go(i + 1); else setAuto(false); }, i => { setAuto(false); go(i); })).then(a => { api = a; window.__lab = a; }).catch(x => { console.error(x); L.classList.add('still'); }); } }, { rootMargin: '1200px' }).observe(L);
+$$('[data-at]').forEach(b => b.addEventListener('click', () => api?.jump(+b.dataset.at)));
+setInterval(() => { if (api && at === 6) { const k = Math.min(2, Math.floor(api.at / 10)); $$('[data-at]').forEach((b, i) => b.setAttribute('aria-pressed', String(i === k))); } }, 300);
