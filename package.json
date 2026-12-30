@@ -2,7 +2,7 @@
   "name": "subhash-dubey-portfolio",
   "private": true,
   "scripts": {
-    "build": "esbuild preview/src/main.js --bundle --minify --format=iife --target=es2020 --loader:.webp=dataurl --loader:.jpg=dataurl --loader:.glb=binary --outfile=preview/scene.js"
+    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2020 --loader:.webp=dataurl --loader:.jpg=dataurl --loader:.glb=binary --outfile=scene.js"
   },
   "dependencies": {
     "gsap": "^3.15.1",

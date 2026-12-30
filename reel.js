@@ -1,10 +1,10 @@
 {
   const $ = s => document.querySelector(s), ring = $('.ring'), tabs = $('.tabs'), h = $('.info h3'), p = $('.info p'), w = $('.with'), play = $('.play');
-  const own = [{ title: 'Beyond the Field', description: 'On-air package for the daily sports show at Dainik Bhaskar English: logo, openers, lower thirds and transition.', discipline: 'Motion & VFX', thumb: '../assets/images/beyond-the-field-branding.webp', video: '../assets/videos/beyond-the-field.mp4', tall: true }];
-  const all = [...(window.PROJECTS || []).filter(x => x.video && !String(x.title).startsWith('[')).map(x => ({ ...x, thumb: x.thumbnail && '../' + x.thumbnail, video: /^https?:/.test(x.video) ? x.video : '../' + x.video })), ...own]
+  const yt = u => (u.match(/(?:v=|shorts\/|youtu\.be\/)([\w-]{11})/) || [])[1];
+  const own = [{ title: 'Beyond the Field', description: 'On-air package for the daily sports show at Dainik Bhaskar English: logo, openers, lower thirds and transition.', discipline: 'Motion & VFX', thumb: 'assets/images/beyond-the-field-branding.webp', video: 'assets/videos/beyond-the-field.mp4', tall: true }];
+  const all = [...(window.PROJECTS || []).filter(x => x.video && !String(x.title).startsWith('[')).map(x => ({ ...x, thumb: x.thumbnail || (yt(x.video) && `https://i.ytimg.com/vi/${yt(x.video)}/hqdefault.jpg`), video: /^https?:/.test(x.video) ? x.video : x.video })), ...own]
     .sort((a, b) => (/^https/.test(a.video) ? 1 : 0) - (/^https/.test(b.video) ? 1 : 0));
   let list = all, cur = 0, els = [];
-  const yt = u => (u.match(/(?:v=|shorts\/|youtu\.be\/)([\w-]{11})/) || [])[1];
   const stop = () => els.forEach(e => { e.querySelector('video,iframe')?.remove(); e.classList.remove('tall'); });
   const mod = (a, n) => ((a % n) + n) % n;
   function place() {
