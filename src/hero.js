@@ -51,14 +51,14 @@ export async function hero(el, glb, maps) {
     /* the layout is measured, not guessed: the name sits on the intro text, the portrait fills what is left above it, chin always clear of the letters */
     const H = tall ? Math.max(15.5, 7.6 / a) : Math.max(10.4, 15.6 / a), W = H * a, d = H / 2 / Math.tan(cam.fov * Math.PI / 360);
     const bar = document.querySelector('.bar').offsetHeight, foot = el.querySelector('.intro').offsetTop, Z = 2.2;
-    const k = tall ? W * .9 / L1 : Math.min(W * .78, 15.2, 15.2 * (foot / h) * 1.1) / LW, low = -wd[1][2] * k, px = h / H;
+    const k = tall ? W * .82 / L1 : Math.min(W * .78, 15.2, 15.2 * (foot / h) * 1.1) / LW, low = -wd[1][2] * k, px = h / H;
     const cy = -1.2 * Z / d - H * (.5 - (foot - 18 - low * px * 1.1) / h) * (d - Z) / d;
     const Y = p => cy + H * (.5 - p / h), flat = (y, z) => cy + (y - cy - 1.2 * z / d) * d / (d - z);
     cam.userData = { d, y: cy, W, H }; N1.scale.setScalar(k); N2.scale.setScalar(k);
     let top, y1 = 0; const cube = tall ? .56 : Math.min(1, .0125 * h / px / .13);
     if (tall) { y1 = wd[1][3] * k + .14; N1.position.set((-L1 / 2 - wd[0][0]) * k, y1, 2); N2.position.set((-L2 / 2 - wd[1][0]) * k, 0, Z); const half = .54 * .875 * 1.4 * px, c0 = bar + half + 4; top = Y(c0 + 1.28 * .54 * px + 46); const cu = Y(c0); seat = [-.325, 0, .325].map(x => [W * x, cu, -.4, .54]); }
     else { N1.position.set((-LW / 2 - wd[0][0]) * k, 0, Z); N2.position.set((-LW / 2 + L1 + GAP - wd[1][0]) * k, 0, Z); top = Y(16); seat = [[-W * .335, Y(h * .27), -.4, cube], [W * .285, Y(Math.max(h * .215, bar + 62)), -.6, cube * .88], [W * .39, Y(h * .43), .3, cube * .88]]; }
-    const head = flat(y1 + wd[0][3] * k, tall ? 2 : Z), ps = Math.min(1.02, (top - head - .12) / 6.25); P.scale.setScalar(ps); P.position.set(0, head + .12 - 1.72 * ps, 0);
+    const head = flat(y1 + wd[0][3] * k, tall ? 2 : Z), neck = tall ? .85 : 1.72, ps = Math.min(1.02, (top - head - .12) / (7.97 - neck)); P.scale.setScalar(ps); P.position.set(0, head + .12 - neck * ps, 0);
     clip.constant = 1.2;
   }
   new ResizeObserver(resize).observe(el); resize(); document.fonts?.ready.then(resize);
