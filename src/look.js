@@ -5,7 +5,7 @@ import { NOISE } from './weather.js';
 export function look(U) {
   const LIT = `uniform vec3 uLamp[8];uniform vec3 uCar,uNose;uniform float uT,uNight,uWet,uRain;uniform sampler2D uMirror;uniform mat4 uMirrorM;varying vec3 vWp;` + NOISE + `
     vec3 head(vec3 p,vec3 n){vec3 h=uCar-p;float l=max(length(h),1e-3);h/=l;float c=dot(-h,uNose);return vec3(.86,.92,1.)*(smoothstep(.72,.97,c)*.7+smoothstep(.93,.995,c))*max(dot(n,h)*.85+.15,0.)*smoothstep(.25,.7,l)*26./(1.5+l*l)*uNight;}
-    vec3 lamps(vec3 p,vec3 n,float w){vec3 s=vec3(0);for(int i=0;i<8;i++){vec3 h=uLamp[i]-p;float d=dot(h,h);s+=vec3(1.,.66,.34)*max((dot(n,h*inversesqrt(d))+w)/(1.+w),0.)*mix(9.,15.,step(.5,w))/(.3+d);}vec3 o=vec3(0.,5.2,-2.)-p;s+=vec3(.55,.3,1.)*max((dot(n,normalize(o))+w)/(1.+w),0.)*26./(6.+dot(o,o));return s*uNight;}
+    vec3 lamps(vec3 p,vec3 n,float w){vec3 s=vec3(0);if(uNight<.02)return s;for(int i=0;i<8;i++){vec3 h=uLamp[i]-p;float d=dot(h,h);s+=vec3(1.,.66,.34)*max((dot(n,h*inversesqrt(d))+w)/(1.+w),0.)*mix(9.,15.,step(.5,w))/(.3+d);}vec3 o=vec3(0.,5.2,-2.)-p;s+=vec3(.55,.3,1.)*max((dot(n,normalize(o))+w)/(1.+w),0.)*26./(6.+dot(o,o));return s*uNight;}
     vec2 ring(vec2 p){vec2 s=vec2(0);for(int k=0;k<2;k++){vec2 c=floor(p),f=fract(p)-.5;float h=h21(c+float(k)*7.3),t=fract(uT*.9+h);vec2 o=(vec2(h21(c+3.1),h21(c+9.7))-.5)*.5,d=f-o;float l=length(d);s+=d/max(l,.01)*sin((l-t*.5)*58.)*(1.-smoothstep(0.,.09,abs(l-t*.5)))*(1.-t);p=p*1.37+4.2;}return s;}`;
   return (m, { ground, dyn, leaf, gloss = 0, sway = 0 } = {}) => {
     m.onBeforeCompile = s => { Object.assign(s.uniforms, U);
@@ -34,7 +34,7 @@ export function look(U) {
           { vec3 Nw=inverseTransformDirection(normal,viewMatrix),Vw=normalize(cameraPosition-vWp),add=head(vWp,Nw);
           ${dyn || leaf ? `add+=lamps(vWp,Nw,${leaf ? '.9' : '.25'});` : ''}
           reflectedLight.directDiffuse+=diffuseColor.rgb*add*.3183;
-          float rg_=max(material.roughness,.05),sp=max(2./(rg_*rg_*rg_*rg_)-2.,1.);vec3 sS=vec3(0);for(int i=0;i<8;i++){vec3 L=uLamp[i]-vWp;float d=dot(L,L);vec3 H=normalize(L*inversesqrt(d)+Vw);sS+=vec3(1.,.66,.34)*pow(max(dot(Nw,H),1e-4),min(sp,900.))*min(sp,900.)*.02/(.5+d);}vec3 hL=uCar-vWp;float hl=max(length(hL),1e-3);sS+=head(vWp,Nw)*pow(max(dot(Nw,normalize(hL/hl+Vw)),1e-4),min(sp,300.))*min(sp,300.)*.012;
+          float rg_=max(material.roughness,.05),sp=max(2./(rg_*rg_*rg_*rg_)-2.,1.);vec3 sS=vec3(0);if(uNight>.1)for(int i=0;i<8;i++){vec3 L=uLamp[i]-vWp;float d=dot(L,L);vec3 H=normalize(L*inversesqrt(d)+Vw);sS+=vec3(1.,.66,.34)*pow(max(dot(Nw,H),1e-4),min(sp,900.))*min(sp,900.)*.02/(.5+d);}vec3 hL=uCar-vWp;float hl=max(length(hL),1e-3);sS+=head(vWp,Nw)*pow(max(dot(Nw,normalize(hL/hl+Vw)),1e-4),min(sp,300.))*min(sp,300.)*.012;
           reflectedLight.directSpecular+=sS*uNight*${gloss ? '1.' : '.55'}*(.35+.65*wet)*${leaf ? '.35' : '1.'};
           ${ground ? `vec4 mp=uMirrorM*vec4(vWp,1.);vec2 mu=mp.xy/mp.w+Nw.xz*mix(.11,.055,pud);float fr=.02+.98*pow(clamp(1.-dot(vec3(0,1,0),Vw),1e-4,1.),5.),lod=mix(2.2+rg_*4.5,.4,pud);vec3 rf=textureLod(uMirror,clamp(mu,.002,.998),lod).rgb;float am=mix(wet*flat_*.55*(1.-rg_*.6),1.,pud);reflectedLight.indirectSpecular=mix(reflectedLight.indirectSpecular,rf*(fr*1.5+.055),clamp(am*step(.01,uWet),0.,1.));` : ''} }`);
       /* one broken pixel would spread through the glow and the fog, so none may leave here */

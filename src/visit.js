@@ -55,8 +55,8 @@ export function visit({ el, images, outside, studio }) {
   const mark = k => sky.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sky === k)));
   for (const k in WEATHER) { const b = document.createElement('button'); b.type = 'button'; b.dataset.sky = k; b.textContent = WEATHER[k].name; b.addEventListener('click', () => { if (!W) return; W.mood(k); mark(k); }); sky.append(b); } how.before(sky); const by = document.createElement('p'); by.className = 'by'; by.innerHTML = 'Car: <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept">Car Concept</a> by Eric Chadwick, DGG, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, adapted'; how.after(by); mark('rain');
   const start = async () => {
-    const small = innerWidth < 861 || (navigator.deviceMemory || 8) < 4, r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    r.setPixelRatio(Math.min(devicePixelRatio, small ? 2 : 1.75)); r.setClearColor('#07050d'); const ctx = { r, box, small }, img = images();
+    const small = (touch && Math.min(screen.width, screen.height) < 861) || (navigator.deviceMemory || 8) < 4, r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    r.setPixelRatio(Math.min(Math.max(devicePixelRatio, small ? 1 : 1.4), 2)); r.setClearColor('#07050d'); const ctx = { r, box, small }, img = images();
     const near_ = v => { near = v; enterB.textContent = v ? `See ${v.name} inside` : 'Enter the lab'; };
     W = await world(ctx, await outside(), await img, { onNear: near_, onLab: () => enter(0), onTool: enter });
     mark(W.weather); const size = () => { r.setSize(box.clientWidth, box.clientHeight, false); W.resize(); R?.resize(); }; new ResizeObserver(size).observe(box); size();

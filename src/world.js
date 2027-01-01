@@ -132,23 +132,24 @@ export async function world({ r, box, small }, glb, img, { onNear, onLab, onTool
     const o = 1 - f; cam.setViewOffset(vw, vh, wide ? -vw * .15 * o : 0, (wide ? 0 : vh * .17) * o, vw, vh); cam.position.copy(cp); cam.lookAt(cl); cam.updateMatrixWorld(); draw(dt, t);
   }
   /* light, water and weather for this frame, then the picture itself */
-  const OFF = new THREE.Color('#a59fb8'); let pr = 0, tick = 0, slow = 0, level = 1, lastT = 0, envK = '';
+  const OFF = new THREE.Color('#a59fb8'); let pr = 0, tick = 0, slow = 0, level = 1, ease = 0, calm = 0, lastT = 0, envK = '';
   const px = new THREE.Vector2(), mood = k => { W.set(k); envK = k; scene.environment = envFor(k); }, apply = t => { const w = W.now; U.uNight.value = w.lamp; U.uWet.value = w.wet; U.uRain.value = w.rain; U.uWind.value = w.wind; S0.set(w, t); scene.environmentIntensity = w.env; sun.color.copy(w.sun); sun.intensity = w.power; sun.position.copy(w.dir).multiplyScalar(34); baked.forEach(m => { m.lightMapIntensity = w.night * 3.14159 * LMAX * 1.15; }); shine.forEach(m => m.color.copy(OFF).lerp(m.userData.base, .25 + .75 * Math.min(1, w.lamp * 2.5)).multiplyScalar(.3 + m.userData.k * w.lamp)); lampsOnly.forEach(m => { m.material.opacity = .32 * w.lamp; }); drops.visible = w.rain > .02; shades.forEach(m => { m.material.opacity = .55 + .3 * w.night; }); };
+  const lawn = trees.children.find(o => o.name === 'grass'), blades = lawn.count, set = v => { ease = v; far.visible = v < 3; lawn.count = v < 2 ? blades : blades * .55 | 0; const own = Math.min(1, Math.max(1, devicePixelRatio) / r.getPixelRatio()); level = v < 1 ? 1 : v < 5 ? own : own * .85; slow = 0; };
   function draw(dt, t) {
     W.tick(dt); apply(t); r.getDrawingBufferSize(px); const w = Math.round(px.x * level), h = Math.round(px.y * level); if (pr !== w * 10000 + h) { pr = w * 10000 + h; P.size(w, h); MR.size(w, h); }
     if (wire) { r.setRenderTarget(null); r.render(scene, cam); return; }
-    if (tick++ % 2 === 0) r.shadowMap.needsUpdate = true; if (W.now.wet > .02 && (level > .65 || tick % 2)) { const lite = small || level < .65; if (lite) hideM.push(trees); MR.render(scene, cam, cl, hideM); if (lite) hideM.pop(); } P.render(scene, cam, W.now, t);
-    /* on a slow machine the picture gets a little softer, never jumpy */
-    const now = performance.now(), ms = now - lastT; lastT = now; if (tick > 20 && ms < 400 && !params.has('max')) { slow = damp(slow || ms, ms, 1.5, .03); if (tick % 45 === 0) { if (slow > 27 && level > .5) level = Math.max(.5, level - .12); else if (slow < 17.5 && level < 1 && tick % 360 === 0) level = Math.min(1, level + .08); } }
+    if (tick++ % (ease > 1 ? 4 : 2) === 0) r.shadowMap.needsUpdate = true; if (W.now.wet > .02 && (ease < 2 || tick % 2)) { const lite = small || ease > 0; if (lite) hideM.push(trees); MR.render(scene, cam, cl, hideM); if (lite) hideM.pop(); } P.render(scene, cam, W.now, t);
+    /* on a slow machine the extras go first (trees in the puddles, far trees, some grass); sharpness goes last and only a little */
+    const now = performance.now(), ms = now - lastT; lastT = now; if (tick > 12 && ms < 2500 && !params.has('max')) { slow = damp(slow || ms, ms, 1.5, slow > 120 ? .2 : .03); if (tick % (slow > 120 ? 8 : 50) === 0) { if (slow > 30 && ease < 5) set(ease + 1); else if (slow < 15 && ease && ++calm > 12) { calm = 0; set(ease - 1); } } }
   }
   /* one switch shows the model the way Blender shows it: as a mesh */
   const wires = {}, bare = (o, on) => { if (o.userData.keep || !(o.isMesh || o.isSprite)) return; if (on) { o.userData.was ||= { m: o.material, v: o.visible }; if (o.isSprite || o.material.isShaderMaterial && o !== orb.mesh || o.material.blending === THREE.AdditiveBlending || o.material.visible === false) { if (o.material.visible !== false && !o.userData.keep) o.visible = false; return; } const c = '#' + (o.material.color?.getHexString() || 'a884ff'), g = o.material.map && !o.material.alphaTest ? '#6f55b8' : o.material.alphaTest ? '#3f7a4a' : c === '#000000' ? '#a884ff' : '#a884ff'; o.material = wires[g] ||= new THREE.MeshBasicMaterial({ color: g, wireframe: true }); } else if (o.userData.was) { o.material = o.userData.was.m; o.visible = o.userData.was.v; delete o.userData.was; } };
-  function mesh(on) { if (wire === on) return; wire = on; scene.traverse(o => bare(o, on)); far.visible = !on; }
+  function mesh(on) { if (wire === on) return; wire = on; scene.traverse(o => bare(o, on)); far.visible = !on && ease < 3; }
   mood(Object.keys(WEATHER).find(k => WEATHER[k] === W.want)); W.cut(envK);
 
   const ray = new THREE.Raycaster(), at = new THREE.Vector2(), floor = new THREE.Plane(new V(0, 1, 0), 0), pt = new V();
   const hit = (x, y) => { at.set(x, y); ray.setFromCamera(at, cam); return ray.intersectObjects(targets, false)[0]?.object.userData; };
-  return { frame, resize, mesh, scene, cam, state: S, mood, get weather() { return envK; }, prep(k) { envFor(k); },
+  return { frame, resize, mesh, scene, cam, state: S, mood, get weather() { return envK; }, get quality() { return [ease, level, far.visible, lawn.count, pr]; }, prep(k) { envFor(k); },
     set go(v) { go = v; }, get go() { return go; },
     reset() { S.x = 0; S.z = .6; S.a = Math.PI; S.v = S.st = S.vx = S.vz = 0; goal = null; keys.clear(); first = true; },
     move(x, y, px, py) { mx = px; my = py; const h = hit(x, y); hot = h && h.i !== undefined ? h.i : null; return !!h; },
