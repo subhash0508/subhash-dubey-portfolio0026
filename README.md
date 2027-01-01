@@ -23,3 +23,14 @@ After a change to `style.css`, `reel.js` or `projects.js`, raise the `?v=` numbe
 - `studio.js`: the packed studio model.
 
 Run `npm install`, then `npm run build` to rebuild `scene.js`.
+
+### The world outside the lab
+
+- `src/world.js`: the scene and the car. `src/weather.js`: Rain, Fog, Evening and Day, with every number. `src/look.js`: wet ground, puddles, lamps and headlights on every surface. `src/post.js`: fog, glow and film colour. `src/place.json`: where the trees stand.
+- `tex/real/`: textures (colour, normal, roughness) and the light baked in Blender (`*_light`, `*_ao`). `s/` holds smaller files for phones.
+- Add `?weather=day` (or fog, evening, rain) to the address to start in that weather.
+
+## Credits
+
+- Car: [Car Concept](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), Khronos glTF sample asset, CC BY 4.0. Recoloured, simplified and logos removed.
+- Trees: grown with [EZ-Tree](https://github.com/dgreenheck/ez-tree) by Daniel Greenheck, MIT.

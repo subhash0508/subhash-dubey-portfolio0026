@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { whileVisible, reduce, clamp } from './kit.js';
 import { world } from './world.js';
 import { lab } from './lab.js';
+import { WEATHER } from './weather.js';
 
 /* The AI Lab section: a small world outside, the studio inside, and the door between them. */
 export function visit({ el, images, outside, studio }) {
@@ -49,12 +50,16 @@ export function visit({ el, images, outside, studio }) {
     if (/^[wasd]$/.test(k) || (mine && k.startsWith('arrow'))) { e.preventDefault(); W.key(k, true); } });
   addEventListener('keyup', e => W?.key(e.key.toLowerCase(), false)); addEventListener('blur', () => W?.clear());
 
+  /* four kinds of weather, one tap each */
+  const sky = document.createElement('div'); sky.className = 'skies'; sky.setAttribute('role', 'group'); sky.setAttribute('aria-label', 'Weather outside the lab'); const css = document.createElement('style'); css.textContent = '.skies{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}.skies button{font:inherit;font-size:16px;font-weight:600;line-height:1;min-height:44px;padding:0 16px;border:0;border-radius:22px;cursor:pointer;color:#fff;background:#0d0818b3;box-shadow:inset 0 0 0 1.5px #ffffff59;transition:background .2s,color .2s}.skies button:hover{box-shadow:inset 0 0 0 2px #fff}.skies button[aria-pressed=true]{background:#fff;color:#0d0818;box-shadow:none}#lab .outside .by{font-size:13px;line-height:1.4;color:#a79fbd}.by a{color:inherit}@media(max-width:860px){.skies button{padding:0 13px;font-size:15px}}'; document.head.append(css);
+  const mark = k => sky.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sky === k)));
+  for (const k in WEATHER) { const b = document.createElement('button'); b.type = 'button'; b.dataset.sky = k; b.textContent = WEATHER[k].name; b.addEventListener('click', () => { if (!W) return; W.mood(k); mark(k); }); sky.append(b); } how.before(sky); const by = document.createElement('p'); by.className = 'by'; by.innerHTML = 'Car: <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept">Car Concept</a>, Khronos sample asset, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, adapted'; how.after(by); mark('rain');
   const start = async () => {
     const small = innerWidth < 861 || (navigator.deviceMemory || 8) < 4, r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     r.setPixelRatio(Math.min(devicePixelRatio, small ? 2 : 1.75)); r.setClearColor('#07050d'); const ctx = { r, box, small }, img = images();
     const near_ = v => { near = v; enterB.textContent = v ? `See ${v.name} inside` : 'Enter the lab'; };
     W = await world(ctx, await outside(), await img, { onNear: near_, onLab: () => enter(0), onTool: enter });
-    const size = () => { r.setSize(box.clientWidth, box.clientHeight, false); W.resize(); R?.resize(); }; new ResizeObserver(size).observe(box); size();
+    mark(W.weather); const size = () => { r.setSize(box.clientWidth, box.clientHeight, false); W.resize(); R?.resize(); }; new ResizeObserver(size).observe(box); size();
     ready = studio().then(async b => { R = await lab(ctx, b, await img, { onEnd: i => { if (!auto || mode !== 'in') return; if (i < n - 1) go(i + 1); else setAuto(false); } }); }).catch(x => { console.error(x); failed = true; });
     el.classList.add('live'); if (pending) enter(dest); window.__lab = { get W() { return W; }, get R() { return R; }, get mode() { return mode; }, ready };
     whileVisible(el, (dt, t) => {
