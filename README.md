@@ -32,5 +32,5 @@ Run `npm install`, then `npm run build` to rebuild `scene.js`.
 
 ## Credits
 
-- Car: [Car Concept](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), Khronos glTF sample asset, CC BY 4.0. Recoloured, simplified and logos removed.
+- Car: [Car Concept](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), by Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, CC BY 4.0. Recoloured, simplified and logos removed.
 - Trees: grown with [EZ-Tree](https://github.com/dgreenheck/ez-tree) by Daniel Greenheck, MIT.
